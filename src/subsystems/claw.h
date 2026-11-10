@@ -15,8 +15,10 @@ class Claw : public Subsystem {
        static const double MAXIMUM_TOLERABLE_DISTANCE; 
        static const int SCORE_DELAY_MILLIS;
        static const double MIN_CLEARANCE; 
-
-       double clearance;  
+     
+       double clearance;
+       
+       bool triggeredPoach = false; 
 
        vex::pneumatics clamp; 
        vex::distance objectDetector;

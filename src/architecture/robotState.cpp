@@ -38,36 +38,26 @@ void RobotState::initializeState()
            (EntrySet){"is_team_color_blue", EntryType::BOOL},
            (EntrySet){"rise", EntryType::BOOL},
            (EntrySet){"fall", EntryType::BOOL},
-           (EntrySet){"k_score", EntryType::BOOL},
-           (EntrySet){"transition_ready", EntryType::BOOL},
+           //(EntrySet){"k_score", EntryType::BOOL},
+           //(EntrySet){"transition_ready", EntryType::BOOL},
            (EntrySet){"field_type_is_vex", EntryType::BOOL}, // True = VEX, False = RECF 
            (EntrySet){"starting_left", EntryType::BOOL},    
            (EntrySet){"toggle", EntryType::BOOL}, 
            (EntrySet){"clamp", EntryType::BOOL} 
-       });   
-
+       });
    manuallyModifyState("field_type_is_vex", true);  
 }
 
 void RobotState::updateRegular()
-{     
+{
    manuallyModifyState("rise", Controller1.ButtonR2.pressing()); 
    manuallyModifyState("fall", Controller1.ButtonR1.pressing());   
-   
    manuallyModifyState("toggle", Controller1.ButtonY.pressing()); 
-   
    manuallyModifyState("clamp", Controller1.ButtonL2.pressing());  
+};
 
-   if (Telemetry::inst.getValueAt<bool>("claw","in_possession")){ 
-      setVibrationCode(".."); 
-   } else { 
-      disableVibrations(); 
-   } 
+void RobotState::updateStopped() { 
 
-}; 
-
-void RobotState::updateStopped() {
-   
 }; 
 
 ControlType RobotState::getMode(){ 

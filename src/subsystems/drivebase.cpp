@@ -26,9 +26,9 @@ rightMid(vex::motor(vex::PORT16)),
 rightBack(vex::motor(vex::PORT17)), //18 true   
 leftMotors(leftFront, leftBack, leftMid), 
 rightMotors(rightFront, rightBack, rightMid)
-{   
+{
   globalPtr = this;
-}; 
+};
 
 Drivebase::Drivebase(bool usingTendy): //Change ports to fit pushback bot
 Subsystem(
@@ -214,14 +214,14 @@ const double Pivot::PIV_PID_CONSTANTS_KP = 12.0 / 75;
 const double Pivot::PIV_PID_CONSTANTS_KI = 0;
 const double Pivot::PIV_PID_CONSTANTS_KD = 0.01;
 
-void Pivot::start(){ 
+void Pivot::start(){
    PIDConstants pidConsts;
    pidConsts.P = PIV_PID_CONSTANTS_KP; 
    pidConsts.I = PIV_PID_CONSTANTS_KI; 
    pidConsts.D = PIV_PID_CONSTANTS_KD; 
    pidConsts.errorTolerance = 0.5;
-   pidConsts.minimumOutput = 2;
-   pidConsts.maximumOutput = 12 / ((arcRadius + Drivebase::TRACK_WIDTH_MM/2) / (Drivebase::TRACK_WIDTH_MM/2));
+   pidConsts.minimumOutput = 4;
+   pidConsts.maximumOutput = 12; /// ((arcRadius + Drivebase::TRACK_WIDTH_MM/2) / (Drivebase::TRACK_WIDTH_MM/2));
    //ratio of driving to turning stays the same
    controller = new pidcontroller(pidConsts, 0); 
    controller->setLastTimestamp(Brain.Timer.time()); 
@@ -234,15 +234,15 @@ void Pivot::periodic(){
    
    Telemetry::inst.placeValueAt<double>(error, "graph", "error"); 
 
-   double feedback = controller->calculate(error, Brain.Timer.time()); 
+   double feedback = -controller->calculate(error, Brain.Timer.time()); 
 
-   double majorOutput = feedback * ((arcRadius + Drivebase::TRACK_WIDTH_MM/2.0) / (Drivebase::TRACK_WIDTH_MM/2.0));
-   double minorOutput = feedback * ((arcRadius - Drivebase::TRACK_WIDTH_MM/2.0) / (Drivebase::TRACK_WIDTH_MM/2.0)); 
-
+   //double leftOutput = feedback * ((arcRadius - Drivebase::TRACK_WIDTH_MM/2.0) / (Drivebase::TRACK_WIDTH_MM/2.0));
+   //double rightOutput = feedback * ((arcRadius + Drivebase::TRACK_WIDTH_MM/2.0) / (Drivebase::TRACK_WIDTH_MM/2.0)); 
+   
    if (feedback > 0){ 
-      drivebaseRef.tankDrive(minorOutput, majorOutput); 
+      drivebaseRef.tankDrive(0, feedback); 
    } else {
-      drivebaseRef.tankDrive(majorOutput, minorOutput); 
+      drivebaseRef.tankDrive(feedback, 0); 
    } 
 
 }  
@@ -255,6 +255,24 @@ bool Pivot::isOver(){
 void Pivot::end(){ 
    drivebaseRef.manualDrive(0,0); 
 }
+//-----------------------------------------------------------------------------------------
+
+void ManualDrive::start(){
+   startTime = Brain.Timer.time();
+} 
+
+void ManualDrive::periodic(){
+   drivebaseRef.tankDrive(leftSpeed / 100.0 * 12, rightSpeed / 100.0 * 12);
+}  
+
+bool ManualDrive::isOver(){   
+   return Brain.Timer.time() - startTime > duration; 
+}
+
+void ManualDrive::end(){ 
+   drivebaseRef.manualDrive(0,0); 
+}
+
 //-----------------------------------------------------------------------------------------  
 
 void CurveInto::start(){  
@@ -263,29 +281,28 @@ void CurveInto::start(){
    consts.P = DriveForward::PID_CONSTANTS_KP;
    consts.I = DriveForward::PID_CONSTANTS_KI;
    consts.D = DriveForward::PID_CONSTANTS_KD;
-   consts.errorTolerance = 0.5;  
-   consts.minimumOutput = 2;
+   consts.errorTolerance = 0.5;
+   consts.minimumOutput = 4;
    
-   double currentX = Telemetry::inst.getValueAt<double>("odometry", "x_position_mm"); 
-   double currentY = Telemetry::inst.getValueAt<double>("odometry", "y_position_mm"); 
+   startX = Telemetry::inst.getValueAt<double>("odometry", "x_position_mm"); 
+   startY = Telemetry::inst.getValueAt<double>("odometry", "y_position_mm"); 
    double currentAngle = Telemetry::inst.getValueAt<double>("odometry", "heading_deg");
-   double targetTheta = angleSum(toDegrees(atan2(targetY - currentY, targetX - currentX)), 0); 
+   
+   double targetDist = hypot(targetY - startY, targetX - startX); 
+   double targetTheta = angleSum(toDegrees(atan2(targetY - startY, targetX - startX)), 0); 
  
    double thetaTrans = toRadians(angleDifference(targetTheta, currentAngle)); 
 
-   radius = hypot(targetY - currentY, targetX - currentX) / (2 * sin(thetaTrans / 2.0));
+   radius = targetDist / (2 * sin(thetaTrans / 2.0));
 
    consts.maximumOutput = 12 / ((fabs(radius) + Drivebase::TRACK_WIDTH_MM/2.0) / (Drivebase::TRACK_WIDTH_MM/2.0)); 
    
-   double arcLength = fabs(radius) * thetaTrans;  
-
-   controller = new pidcontroller(consts, arcLength); 
+   controller = new pidcontroller(consts, targetDist); 
    controller->setLastTimestamp(Brain.Timer.time());
-
 } 
 
-void CurveInto::periodic(){ 
-   distTraveled += Telemetry::inst.getValueAt<double>("odometry","immediate_distance"); 
+void CurveInto::periodic(){
+   double distTraveled = hypot(Telemetry::inst.getValueAt<double>("odometry", "y_position_mm") - startY, Telemetry::inst.getValueAt<double>("odometry", "x_position_mm") - startX); 
    double feedback = controller->calculate(distTraveled, Brain.Timer.time()); 
    double leftOutput = feedback * ((radius - Drivebase::TRACK_WIDTH_MM/2.0) / (Drivebase::TRACK_WIDTH_MM/2.0)); 
    double rightOutput = feedback * ((radius + Drivebase::TRACK_WIDTH_MM/2.0) / (Drivebase::TRACK_WIDTH_MM/2.0)); 
@@ -293,7 +310,7 @@ void CurveInto::periodic(){
 }
  
 bool CurveInto::isOver(){ 
-   return controller->atSetpoint(distTraveled);
+   return controller->atSetpoint(hypot(Telemetry::inst.getValueAt<double>("odometry", "y_position_mm") - startY, Telemetry::inst.getValueAt<double>("odometry", "x_position_mm") - startX));
 } 
 
 void CurveInto::end(){ 

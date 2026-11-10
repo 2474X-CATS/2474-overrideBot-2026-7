@@ -13,6 +13,7 @@ Elevator& Elevator::getObject(){
   return *globalPtr;
 }
 
+
 Elevator::Elevator() : 
     Subsystem( 
         "elevator", 
@@ -20,7 +21,8 @@ Elevator::Elevator() :
             (EntrySet){"active", EntryType::BOOL}, //In a macro?
             (EntrySet){"requested_setpoint", EntryType::DOUBLE},
             (EntrySet){"requesting_setpoint", EntryType::BOOL},
-            (EntrySet){"percentage_extended", EntryType::DOUBLE},
+            (EntrySet){"percentage_extended", EntryType::DOUBLE}, 
+            (EntrySet){"poach_requested", EntryType::BOOL}, 
         }
     ),
     lifter1(vex::motor(vex::PORT2, vex::ratio18_1, true)), 
@@ -48,8 +50,21 @@ void Elevator::stop(){
 }
 
 void Elevator::periodic(){
-   double elevatorOutput;
-   if (currentState == ElevatorState::E_PURSUING){//Stay Still    
+   double elevatorOutput;  
+
+   if (poached){ 
+      if (Brain.Timer.time() - poachTimestamp > 100){ 
+         poached = false;
+      }
+   } else if (get<bool>("poach_requested")){ 
+      poached = true; 
+      poachTimestamp= Brain.Timer.time();
+      set<bool>("poach_requested", false); 
+   }
+
+   if (poached){
+       elevatorOutput = 5; 
+   } else if (currentState == ElevatorState::E_PURSUING){//Stay Still    
      if (currentSetpoint > getPosition()){ 
        elevatorOutput = 8;
      } else { 
@@ -61,7 +76,7 @@ void Elevator::periodic(){
      } else { 
        if (raisingDirection == 0){
          elevatorOutput = get<double>("percentage_extended") * 3.5;
-       } else { 
+       } else {
          elevatorOutput = PRIMING_SPEED * raisingDirection; 
          if (elevatorOutput < 0){ 
           elevatorOutput *= 0.75;

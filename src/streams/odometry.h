@@ -61,7 +61,7 @@ class Odometry : public DataStream {
 
        //static Odometry* obj;
        
-       double getApplicableWallHeading(double currentX, double currentY, double currentHeading, double xOffset, double yOffset); 
+       double getApplicableWallHeading(double currentHeading); 
       
        //------------------------------------------------------- 
       
@@ -85,7 +85,7 @@ class Odometry : public DataStream {
        void deriveSimpleTranslations(double& xTrans, double &yTrans, double forwardDist, double strafeDist, double heading); 
         
        void deriveArcTranslations(double& xTrans, double& yTrans, double forwardDist, double strafeDist, double thetaTrans, double heading); 
-        
+      
        //-------------------------------------------------------
        void findTranslations(double& xCoords, double& yCoords, int& xCount, int& yCount, vex::distance& sensor, double angleOffset, double xOffset, double yOffset);  
        

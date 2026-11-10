@@ -8,7 +8,7 @@ void ColorPicker::draw(){
     drawRectangle(x,y,width, height, backdrop); 
     drawRectangle(x + (width / 5) * 3, y + (height / 10), width / 3, ((height / 10) * 9), currentColor); 
     renderText("Color", x + (width / 20), y + (height/3) * 2, globalColor.black, backdrop, vex::fontType::mono20); 
-} 
+}
 
 void ColorPicker::update(){ 
     return; 

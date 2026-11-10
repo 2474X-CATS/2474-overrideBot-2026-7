@@ -65,7 +65,7 @@ void startSkills(vector<CommandInterface*> auton){
    scheduleCallbacks();
    RobotState::manuallyModifyState("is_team_color_blue", false); 
    RobotState::manuallyModifyState("starting_left", true); 
-   drawLogo(true);
+   drawLogo(false);
    runTelemetry();
 }
 
@@ -130,15 +130,34 @@ int main()
   
   //-------------------RUN PROTOCOLS HERE------------------- 
   
-  RobotState::manuallyModifyState("starting_left", false); 
-  RobotState::manuallyModifyState("is_team_color_blue", true);  
+  //startCommandMatch(); 
+  //startSkills(auto_skills());
   
-  testAuto(
+  RobotState::manuallyModifyState("starting_left", false);
+  RobotState::manuallyModifyState("is_team_color_blue", true);
+  
+  testAuto( 
+    cuz_lovejoy_asked()
     //auto_skills()
-    //two_pin_alliance_left()
+    //two_pin_alliance_left() 
+    //two_pin_alliance_right()
   );  
   
- //testDrive(); 
   
+  
+
+  
+
+  //testDrive();
+
+  /*
+  startSkills(
+    auto_skills()
+  ); 
+  */
+  
+
+  //testDrive(); 
+
 
 } 

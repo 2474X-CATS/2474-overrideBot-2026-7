@@ -68,19 +68,21 @@ class Pivot : public Command<Drivebase> {
       static const double PIV_PID_CONSTANTS_KD;
 
       double setpointAngle;
-      double arcRadius;
 
       pidcontroller* controller = nullptr; 
 
       Drivebase& drivebaseRef;
 
    public:
-    
-     Pivot(Drivebase& drive, double angle, double radius):
+     
+     static CommandInterface* getCommand(double angle){ 
+       return new Pivot(Drivebase::getObject(), angle); 
+     } 
+     
+     Pivot(Drivebase& drive, double angle):
      Command<Drivebase>(drive),
      drivebaseRef(drive),
-     setpointAngle(angle), 
-     arcRadius(radius)
+     setpointAngle(angle)
      {};  
 
    protected:
@@ -97,12 +99,15 @@ class CurveInto : public Command<Drivebase> {
 
     private:
       Drivebase& drivebaseRef; 
+      
+      double startX; 
+      double startY; 
 
       double targetX;
       double targetY;
       double radius;
        
-      double distTraveled = 0; 
+      //double distTraveled = 0; 
 
       pidcontroller* controller = nullptr;
       
@@ -116,7 +121,7 @@ class CurveInto : public Command<Drivebase> {
       Command<Drivebase>(drive), 
       drivebaseRef(drive),
       targetX(x), 
-      targetY(y){};  
+      targetY(y){};
 
     protected: 
 
@@ -127,26 +132,43 @@ class CurveInto : public Command<Drivebase> {
 
 }; 
 
-/*
-class SlideIn : public Pivot {  
-  private: 
-    double targetX; 
-    double targetY; 
-  public:  
-    
-    static CommandInterface* getCommand(double x, double y){ 
-      return new SlideIn(Drivebase::getObject(), x, y); 
-    }
+//---------------------------------------------------------------------------------
 
-    SlideIn(Drivebase& drive, double x, double y): 
-    Pivot(drive, 0, 0),
-    targetX(x), 
-    targetY(y){}; 
+class ManualDrive : public Command<Drivebase> { 
+   private:  
 
-  protected: 
-    void start() override;
-}; 
-*/
+      double leftSpeed; 
+      double rightSpeed;
+      double duration; 
+      double startTime; 
+      Drivebase& drivebaseRef;
+
+   public:
+     
+     static CommandInterface* driveTank(double leftSpeed, double rightSpeed, double duration){ 
+       return new ManualDrive(Drivebase::getObject(), leftSpeed, rightSpeed, duration); 
+     }  
+
+     static CommandInterface* driveArcade(double speed, double rotation, double duration){ 
+      return new ManualDrive(Drivebase::getObject(), speed + rotation, speed - rotation, duration);
+     }
+     
+     ManualDrive(Drivebase& drive, double lSpeed, double rSpeed, double dur):
+     Command<Drivebase>(drive),
+     drivebaseRef(drive),
+     leftSpeed(lSpeed), 
+     rightSpeed(rSpeed), 
+     duration(dur)
+     {};  
+
+   protected:
+  
+     void start() override;
+     void periodic() override;
+     bool isOver() override;
+     void end() override;
+};
+
 //--------------------------------------------------------------------------------- 
 
 class DriveForward : public Command<Drivebase> {  

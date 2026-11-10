@@ -28,12 +28,12 @@ Claw& Claw::getObject(){
 }
 
 void Claw::init(){  
-    clamp.set(false); 
+    clamp.set(true); 
     clearance = MIN_CLEARANCE;
 }
 
 void Claw::periodic(){  
-    clamp.set(!get<bool>("clamped"));
+    clamp.set(get<bool>("clamped"));
 } 
 
 void Claw::stop(){
@@ -45,7 +45,7 @@ bool Claw::sensesObject(){
 }
 
 void Claw::updateDrivercontrol(){ 
-   set<bool>("clamped", RobotState::getStateOf("clamp")); 
+   set<bool>("clamped", RobotState::getStateOf("clamp"));  
 } 
 
 void Claw::updateAuto(){
@@ -76,11 +76,20 @@ void Claw::updateAuto(){
 
 void Claw::updateTelemetry(){ 
    set<bool>("in_possession", sensesObject());  
+   
    if (RobotState::getStateOf("in_autonomous")){ 
       updateAuto();
    } else { 
       updateDrivercontrol();
-   }
+   }  
+
+   if (get<bool>("clamped") && get<bool>("in_possession") && !triggeredPoach){ 
+      Telemetry::inst.placeValueAt<bool>(true, "elevator", "poach_requested"); 
+      triggeredPoach = true;
+   } else if(!get<bool>("clamped")){
+      triggeredPoach = false;
+   } 
+
 }  
 
 void RunClaw::start(){ 

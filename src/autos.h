@@ -39,6 +39,8 @@ vector<CommandInterface*> two_pin_alliance_left();
 
 vector<CommandInterface*> two_pin_alliance_right(); 
 
+vector<CommandInterface*> cuz_lovejoy_asked(); 
+
 vector<CommandInterface*> toggle_left(); 
 
 vector<CommandInterface*> toggle_right(); 

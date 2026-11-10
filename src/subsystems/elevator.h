@@ -27,7 +27,10 @@ class Elevator : public Subsystem {
        static const int MACRO_DURATION; 
 
        int raisingDirection = 0;
-       int scoreStamp = 0;
+       int scoreStamp = 0; 
+
+       bool poached = false; 
+       double poachTimestamp = 0.0;
 
        double currentSetpoint;
        
@@ -98,7 +101,9 @@ class FrontRunElevatorSetpoint : public Command<DummySystem>{
      int stacks;   
      double offset;  
 
-     bool ran = false;
+     bool ran = false; 
+   
+
    public:
 
      static CommandInterface* getCommand(double stackHeight, double goalOffset){ 

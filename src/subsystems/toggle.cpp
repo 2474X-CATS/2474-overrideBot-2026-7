@@ -43,7 +43,7 @@ void Toggle::periodic(){
     if (RobotState::getStateOf("toggle") || (get<bool>("auto_spin_enabled") && get<bool>("must_flip"))){  
       double speed = 8;
       if (!RobotState::getStateOf("toggle")){ 
-         speed = 5;
+         speed = 6;
       }
       toggle.spin(vex::directionType::rev, speed, vex::voltageUnits::volt); 
     } else {
