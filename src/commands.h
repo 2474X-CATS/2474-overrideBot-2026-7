@@ -19,10 +19,10 @@ class RunSuperStructure : public ParallelCommandGroup {
         return new RunSuperStructure(); 
       }
 
-      RunSuperStructure(): 
-      ParallelCommandGroup(RunElevator::getCommand()) 
+      RunSuperStructure():
+      ParallelCommandGroup(RunElevator::getCommand())
       { 
-         chainAnd(RunClaw::getCommand())->chainAnd(RunToggle::getCommand());
+         chainAnd(RunClaw::getCommand());
       }
 };
 
@@ -188,7 +188,8 @@ class ResetFromGoal : public Command<Drivebase> {
 CommandInterface* Score();   
 CommandInterface* WaitForToggle(); 
 CommandInterface* DriveIntoElement(CommandInterface* driveComm);
-CommandInterface* DriveIntoGoal(CommandInterface* driveComm);
+CommandInterface* DriveIntoGoal(CommandInterface* driveComm); 
+CommandInterface* DriveIntoGoal(CommandInterface* driveComm, int timeout);
 
 CommandInterface* SnapHeading();  
 CommandInterface* ResetFromGoal(Setpoint goal); 

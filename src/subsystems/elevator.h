@@ -6,7 +6,7 @@
 
 #include "../control/feedForward.h" 
 #include "../control/pidcontroller.h" 
-#include "../control/trapezoidalMotion.h"
+//#include "../control/trapezoidalMotion.h"
 
 
 typedef enum { 
@@ -25,10 +25,12 @@ class Elevator : public Subsystem {
        static const double SPOOL_DIAMETER;
        static const double PRIMING_SPEED;
        static const int MACRO_DURATION; 
+       
+       pidcontroller* controller = nullptr; 
 
        int raisingDirection = 0;
        int scoreStamp = 0; 
-
+       
        bool poached = false; 
        double poachTimestamp = 0.0;
 
@@ -39,14 +41,17 @@ class Elevator : public Subsystem {
 
        ElevatorState currentState = ElevatorState::E_HOLDING;
        
-       vex::motor lifter1;
-       vex::motor lifter2; 
-       vex::motor lifter3; 
+       vex::motor lifterTL;
+       vex::motor lifterTR;
+       vex::motor lifterBL;
+       vex::motor lifterBR;
        
-       vex::motor_group lift; 
        vex::rotation rot;
 
-       bool reachedSetpoint();    
+       bool reachedSetpoint();   
+
+       void move(double output); 
+       void toggle();
 
        void findNextSetpoint();
        void regulatePriming();
@@ -106,8 +111,8 @@ class FrontRunElevatorSetpoint : public Command<DummySystem>{
 
    public:
 
-     static CommandInterface* getCommand(double stackHeight, double goalOffset){ 
-      return new FrontRunElevatorSetpoint(stackHeight, goalOffset); 
+     static CommandInterface* getCommand(double stacks){ 
+      return new FrontRunElevatorSetpoint(stacks, 6 * 25.4); 
      } 
 
      FrontRunElevatorSetpoint(double stackHeight, double goalOffset):

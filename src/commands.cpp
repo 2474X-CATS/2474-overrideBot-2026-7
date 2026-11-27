@@ -159,18 +159,33 @@ CommandInterface* DriveIntoElement(CommandInterface* driveComm){
              WaitForSSState::getCommand(SuperStructurePosition::PRIMED)
             }
            ),
-           ModifyRobotState::getCommand("claw", "auto_clamp_enabled", false)
+           ModifyRobotState::getCommand("claw", "auto_clamp_enabled", false), 
+           ModifyRobotState::getCommand("claw", "clamped", true)
         }
     );
 } 
 
-CommandInterface* DriveIntoGoal(CommandInterface* driveComm){ 
-    return RaceCommandGroup::makeGroup( 
+CommandInterface* DriveIntoGoal(CommandInterface* driveComm, int timeout){ 
+    return SequentialCommandGroup::makeGroup( 
         { 
-            driveComm, 
-            WaitUntil::getCommand("odometry", "obstructed", true)
+            //WaitUntil::getCommand("odometry", "obstructed", false),  
+            RaceCommandGroup::makeGroup( 
+            { 
+              driveComm, 
+              SequentialCommandGroup::makeGroup( 
+                 { 
+                    WaitFor::getCommand(timeout), 
+                    WaitUntil::getCommand("odometry", "cemented", true),
+                 }
+              )
+            }
+            )
         }
-    );
+    ); 
+} 
+
+CommandInterface* DriveIntoGoal(CommandInterface* driveComm){ 
+    return DriveIntoGoal(driveComm, 1200);
 }
 
 CommandInterface* SnapHeading(){ 
@@ -185,14 +200,7 @@ CommandInterface* SnapHeading(){
 CommandInterface* Clench(){  
     return SequentialCommandGroup::makeGroup( 
         { 
-          ModifyRobotState::getCommand("claw", "auto_clamp_enabled", true), 
-          RaceCommandGroup::makeGroup( 
-            { 
-               WaitFor::getCommand(300), 
-               WaitUntil::getCommand("claw", "clamped", true)
-            }
-          ), 
-          ModifyRobotState::getCommand("claw", "auto_clamp_enabled", false) 
+          ModifyRobotState::getCommand("claw", "clamped", true),
         }
     ); 
 }

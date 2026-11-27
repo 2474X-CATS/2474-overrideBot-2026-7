@@ -2,8 +2,8 @@
 
 Claw* Claw::globalPtr = nullptr; 
 
-const double Claw::MAXIMUM_TOLERABLE_DISTANCE = 75; 
-const int Claw::SCORE_DELAY_MILLIS = 150;
+const double Claw::MAXIMUM_TOLERABLE_DISTANCE = 60; 
+const int Claw::SCORE_DELAY_MILLIS = 0;
 const double Claw::MIN_CLEARANCE = 100;
 
 Claw::Claw() : 
@@ -18,7 +18,7 @@ Subsystem(
    } 
 ),
 clamp(vex::pneumatics(Brain.ThreeWirePort.A)),
-objectDetector(vex::distance(vex::PORT12))
+objectDetector(vex::distance(vex::PORT21))
 {
    globalPtr = this; 
 };
@@ -28,7 +28,7 @@ Claw& Claw::getObject(){
 }
 
 void Claw::init(){  
-    clamp.set(true); 
+    clamp.set(true);  
     clearance = MIN_CLEARANCE;
 }
 

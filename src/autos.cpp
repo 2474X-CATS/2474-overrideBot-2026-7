@@ -54,92 +54,78 @@ vector<Routine> generateRoutinePool(){
     toggle_left()
   }; 
 
+  /*
   Routine lovejoy; 
   lovejoy.name = "Cuz Lovejoy"; 
   lovejoy.desc = "Behind goal"; 
   lovejoy.autos = {
     cuz_lovejoy_asked(), 
     cuz_lovejoy_asked()
-  }; 
+  };  
+  */
 
   routines.push_back(toggPin); 
   routines.push_back(togg); 
-  routines.push_back(lovejoy); 
+  //routines.push_back(lovejoy); 
   return routines;
 }
 
 //-------------------------------------------------------------------------------------- 
 
 vector<CommandInterface*> two_pin_alliance_right(){ 
-  return RoutineWrap({  
-            WaitForToggle(),
-            //ResetPose::getCommand({ResetFace::LEFT, ResetFace::RIGHT}),
-            FrontRunElevatorSetpoint::getCommand(2, 25.4),  
-            WaitFor::getCommand(350),
-            DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 1.5, TILE_SIZE_MM, false, 0)), 
-            Score(),
-            DriveForward::getCommand(-300),    
-            
-            DriveIntoElement(DriveToSetpoint::getCommand(TILE_SIZE_MM * 1.65, TILE_SIZE_MM * 1.95, RouteType::EUCLIDEAN)), 
-            
-            WaitFor::getCommand(300),
-            ParallelCommandGroup::makeGroup({ 
-              FrontRunElevatorSetpoint::getCommand(5, 35.4),
-              SequentialCommandGroup::makeGroup({ 
-                    WaitFor::getCommand(350), 
-                    DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 1.6, TILE_SIZE_MM, true, 0))
-                  })  
-             }),
-            Score(),  
-            
-            
-            DriveForward::getCommand(-250),
-            FaceTarget::getCommand(TILE_SIZE_MM*0.3, TILE_SIZE_MM * 0.525), 
-            DriveIntoElement(DriveForward::getCommand(TILE_SIZE_MM * 1.1)),   
+  return RoutineWrap( 
+         {
+         ResetPose::getCommand({ResetFace::LEFT, ResetFace::RIGHT, ResetFace::BACK}),  
+         WaitForToggle(),
+         FrontRunElevatorSetpoint::getCommand(0), 
+         DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 2.1, TILE_SIZE_MM, false, -150)), 
+         Score(), 
 
-            ParallelCommandGroup::makeGroup({ 
-              FrontRunElevatorSetpoint::getCommand(7, 35.4),
-              SequentialCommandGroup::makeGroup({
-                    WaitFor::getCommand(350), 
-                    DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 1.5, TILE_SIZE_MM*0.85, true, 0))
-                  })  
-            }), 
-            Score(),   
-            DriveForward::getCommand(-100),
-            ModifyRobotState::getCommand("robot_state", "inverted", true),
-            MoveToPoint::getCommand(TILE_SIZE_MM * 0.5, TILE_SIZE_MM * 0.4, true, 0), 
-            TurnToHeading::getCommand(0)
-         });
+         ManualDrive::driveTank(-50, -25, 600),
+         DriveIntoElement(DriveToSetpoint::getCommand(TILE_SIZE_MM * 1.95, TILE_SIZE_MM * 2, RouteType::EUCLIDEAN, -100)), 
+         FrontRunElevatorSetpoint::getCommand(1),  
+         DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 1.9, TILE_SIZE_MM, false, -100)), 
+         Score(), 
+
+         ManualDrive::driveTank(-50, -25, 600),
+         DriveIntoElement(DriveToSetpoint::getCommand(TILE_SIZE_MM * 1.035, TILE_SIZE_MM, RouteType::EUCLIDEAN, -50)),
+         FrontRunElevatorSetpoint::getCommand(2.5),
+         WaitFor::getCommand(300),
+         DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 2, TILE_SIZE_MM * 0.9, false, -150)), 
+         Score(),  
+         //ModifyRobotState::getCommand("inverted", true),
+         ManualDrive::driveArcade(-100, -75, 800),  
+         TurnToHeading::getCommand(180)
+ 
+         //ResetPose::getCommand({ResetFace::BACK, ResetFace::LEFT}), 
+         //AlignWithAxis::getCommand(TILE_SIZE_MM * 5.4, AlignmentAxis::HORI),
+       }
+    );
 } 
 
 vector<CommandInterface*> two_pin_alliance_left(){ 
-  return RoutineWrap({   
-            ResetPose::getCommand({ResetFace::LEFT, ResetFace::RIGHT}),
-            WaitForToggle(),
-            FrontRunElevatorSetpoint::getCommand(3.5, 25.4),  
-            WaitFor::getCommand(300),
-            DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * (6 - 2), TILE_SIZE_MM, false, 0)), 
-            Score(),
+  return RoutineWrap({    
+         ResetPose::getCommand({ResetFace::LEFT, ResetFace::RIGHT, ResetFace::BACK}),  
+         WaitForToggle(),
+         FrontRunElevatorSetpoint::getCommand(0), 
+         DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 4, TILE_SIZE_MM, false, -150)), 
+         Score(), 
 
-            DriveForward::getCommand(-300),
-            DriveIntoElement(DriveToSetpoint::getCommand(TILE_SIZE_MM * (6 - 2.15), TILE_SIZE_MM * 2, RouteType::EUCLIDEAN)), 
-            WaitFor::getCommand(300), 
-            FrontRunElevatorSetpoint::getCommand(5, 35.4),
-            FaceTarget::getCommand(TILE_SIZE_MM * (6 - 2.15), TILE_SIZE_MM*0.9),
-            DriveIntoGoal(DriveForward::getCommand(TILE_SIZE_MM*0.9)), 
-            Score(),
-            DriveForward::getCommand(-TILE_SIZE_MM*0.75),
-            //FaceTarget::getCommand(TILE_SIZE_MM * 4.85, TILE_SIZE_MM * 0.65),  
-            DriveIntoElement(DriveToSetpoint::getCommand(TILE_SIZE_MM * 4.875, TILE_SIZE_MM * 0.8, RouteType::EUCLIDEAN)/*DriveForward::getCommand(TILE_SIZE_MM * 1.35)*/),  
-            ParallelCommandGroup::makeGroup({ 
-              FrontRunElevatorSetpoint::getCommand(8, 35.4),
-              SequentialCommandGroup::makeGroup({
-                    WaitFor::getCommand(600), 
-                    DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * (6 - 2.2), TILE_SIZE_MM*0.85, true, 0))
-                  })  
-             }),  
-            //WaitFor::getCommand(250),
-            Score(), 
+         ManualDrive::driveTank(-25, -50, 600),
+         DriveIntoElement(DriveToSetpoint::getCommand(TILE_SIZE_MM * 4.127, TILE_SIZE_MM * 2, RouteType::EUCLIDEAN, -100)), 
+         FrontRunElevatorSetpoint::getCommand(1),  
+         DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 4.1, TILE_SIZE_MM, false, -100)), 
+         Score(), 
+
+         ManualDrive::driveTank(-25, -50, 600),
+         DriveIntoElement(DriveToSetpoint::getCommand(TILE_SIZE_MM * 5.025, TILE_SIZE_MM, RouteType::EUCLIDEAN, -50)),
+         FrontRunElevatorSetpoint::getCommand(2.5),
+         WaitFor::getCommand(300),
+         DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 4, TILE_SIZE_MM * 0.9, false, -150)), 
+         Score(),  
+
+         ResetPose::getCommand({ResetFace::BACK, ResetFace::LEFT}), 
+         AlignWithAxis::getCommand(TILE_SIZE_MM * 5.4, AlignmentAxis::HORI), 
          });
 }  
 
@@ -149,7 +135,7 @@ vector<CommandInterface*> toggle_left(){
        { 
         WaitForToggle(), 
         //DriveForward::getCommand(250), 
-        FrontRunElevatorSetpoint::getCommand(2, 25.4),  
+        FrontRunElevatorSetpoint::getCommand(0),  
         WaitFor::getCommand(300),
         DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * (6 - 2/*1.75*/), TILE_SIZE_MM, false, 0)), 
         Score(), 
@@ -165,7 +151,7 @@ vector<CommandInterface*> toggle_right(){
        {
         WaitForToggle(),
         //DriveForward::getCommand(250), 
-        FrontRunElevatorSetpoint::getCommand(2, 25.4),  
+        FrontRunElevatorSetpoint::getCommand(0),  
         WaitFor::getCommand(300),
         DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 1.5, TILE_SIZE_MM, false, 0)), 
         Score(),
@@ -175,120 +161,124 @@ vector<CommandInterface*> toggle_right(){
   };
 }  
 
-vector<CommandInterface*> cuz_lovejoy_asked(){ 
+vector<CommandInterface*> alliance_split_right(){ 
   return RoutineWrap(  
-      {   
+      {    
+       ResetPose::getCommand({ResetFace::LEFT, ResetFace::RIGHT, ResetFace::BACK}),
        WaitForToggle(),
-       FrontRunElevatorSetpoint::getCommand(2, 25.4),  
-       WaitFor::getCommand(350),
-       DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 1.5, TILE_SIZE_MM, false, 0)), 
+       FrontRunElevatorSetpoint::getCommand(0),  
+       DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 2.1, TILE_SIZE_MM, false, -150)), 
        Score(),
-       DriveForward::getCommand(-300),
-       TurnToHeading::getCommand(200), 
-       DriveForward::getCommand(300),   
-       
-       RaceCommandGroup::makeGroup( 
-        {
-          WaitFor::getCommand(1250),  
-          Pivot::getCommand(270)
-        }
-       ),
-       
-       RaceCommandGroup::makeGroup({
-        WaitFor::getCommand(250), 
-        DriveForward::getCommand(TILE_SIZE_MM)
-       }),
+       //DriveForward::getCommand(), 
+       ManualDrive::driveArcade(-50, 0, 220), 
+       TurnToHeading::getCommand(215), 
+       ManualDrive::driveArcade(50, 0, 250), 
+       ManualDrive::driveTank(-30, 100, 200), 
+       ManualDrive::driveArcade(50, 0, 150), 
+       Clench(), 
+       TurnToHeading::getCommand(225),  
+       FrontRunElevatorSetpoint::getCommand(1), 
+       //DriveForward::getCommand(-500), 
+       ManualDrive::driveArcade(-60,0, 500), 
+       DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 2, TILE_SIZE_MM, false, -100), 500),  
+       Score(), 
+       ManualDrive::driveArcade(-50,0,250),   
+       ModifyRobotState::getCommand("robot_state", "inverted", true),
+       DriveToSetpoint::getCommand(TILE_SIZE_MM * 3.5, TILE_SIZE_MM * 0.5, RouteType::EUCLIDEAN, 150), 
+       ModifyRobotState::getCommand("robot_state", "inverted", false), 
+       TurnToHeading::getCommand(330),  
+       ManualDrive::driveArcade(50, 0, 300), 
+       ManualDrive::driveTank(95, -35, 200), 
+       ManualDrive::driveArcade(50, 0, 200), 
+       Clench(), 
+       TurnToHeading::getCommand(315),  
+       FrontRunElevatorSetpoint::getCommand(1),
+       //DriveForward::getCommand(-500),
+       ManualDrive::driveArcade(-60,0, 500),
+       DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 4, TILE_SIZE_MM * 0.7, false, -100), 500),  
+       Score(),  
+      }
+    );
+} 
 
-       Clench(),
-       FrontRunElevatorSetpoint::getCommand(5, 25.4), 
-       
-       RaceCommandGroup::makeGroup( 
-        { 
-          DriveForward::getCommand(-160), 
-          WaitFor::getCommand(1000)
-        }
-       ),
-       Pivot::getCommand(0),  
-       DriveForward::getCommand(-400),
-       DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 2.13, TILE_SIZE_MM, false, 0)), 
-       Score() 
+vector<CommandInterface*> elim_wall_run_right(){ 
+  return RoutineWrap(  
+      {    
+       ResetPose::getCommand({ResetFace::LEFT, ResetFace::RIGHT, ResetFace::BACK}),
+       WaitForToggle(),
+       FrontRunElevatorSetpoint::getCommand(0),  
+       DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 2.1, TILE_SIZE_MM, false, -150)), 
+       Score(),
+       //DriveForward::getCommand(), 
+       ManualDrive::driveArcade(-50, 0, 220), 
+       TurnToHeading::getCommand(215), 
+       ManualDrive::driveArcade(50, 0, 250), 
+       ManualDrive::driveTank(-30, 100, 200), 
+       ManualDrive::driveArcade(50, 0, 150), 
+       Clench(), 
+       TurnToHeading::getCommand(225),  
+       FrontRunElevatorSetpoint::getCommand(1), 
+       //DriveForward::getCommand(-500),  
+       ManualDrive::driveArcade(-60,0, 500),
+       DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 2, TILE_SIZE_MM, false, -100), 500),  
+       Score(), 
+       ManualDrive::driveArcade(-50,0,250),   
+       ModifyRobotState::getCommand("robot_state", "inverted", true),
+       DriveToSetpoint::getCommand(TILE_SIZE_MM * 3.5, TILE_SIZE_MM * 0.5, RouteType::EUCLIDEAN, 150), 
+       ModifyRobotState::getCommand("robot_state", "inverted", false), 
+       TurnToHeading::getCommand(330),  
+       ManualDrive::driveArcade(50, 0, 300), 
+       ManualDrive::driveTank(95, -35, 200), 
+       ManualDrive::driveArcade(50, 0, 200), 
+       Clench(), 
+       TurnToHeading::getCommand(315),  
+       FrontRunElevatorSetpoint::getCommand(2.5),
+       ManualDrive::driveArcade(-50, 1, 500), 
+       DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 2, TILE_SIZE_MM * 0.675, false, -100)),  
+       Score(),  
       }
     );
 }
 
 vector<CommandInterface*> auto_skills(){ 
-  return RoutineWrap({   
-            ResetPose::getCommand({ResetFace::LEFT, ResetFace::RIGHT}),
-            WaitForToggle(),
-            FrontRunElevatorSetpoint::getCommand(2, 25.4),  
-            WaitFor::getCommand(300),
-            DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * (6 - 2), TILE_SIZE_MM, false, 0)), 
-            Score(), //=====================
+  return RoutineWrap({    
+         ResetPose::getCommand({ResetFace::LEFT, ResetFace::RIGHT, ResetFace::BACK}),  
+         WaitForToggle(),
+         FrontRunElevatorSetpoint::getCommand(0), 
+         DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 4, TILE_SIZE_MM, false, -150)), 
+         Score(), 
 
-            DriveForward::getCommand(-300),
-            DriveIntoElement(DriveToSetpoint::getCommand(TILE_SIZE_MM * (6 - 2.15), TILE_SIZE_MM * 2, RouteType::EUCLIDEAN)), 
-            WaitFor::getCommand(300), 
-            FrontRunElevatorSetpoint::getCommand(5, 35.4),
-            FaceTarget::getCommand(TILE_SIZE_MM * (6 - 2.15), TILE_SIZE_MM*0.9),
-            DriveIntoGoal(DriveForward::getCommand(TILE_SIZE_MM*0.9)), 
-            Score(), //=====================  
- 
-            DriveForward::getCommand(-TILE_SIZE_MM*0.75), 
-            DriveIntoElement(DriveToSetpoint::getCommand(TILE_SIZE_MM * 4.93, TILE_SIZE_MM * 0.8, RouteType::EUCLIDEAN)/*DriveForward::getCommand(TILE_SIZE_MM * 1.35)*/),  
-            ParallelCommandGroup::makeGroup({ 
-              FrontRunElevatorSetpoint::getCommand(8, 35.4),
-              SequentialCommandGroup::makeGroup({
-                    WaitFor::getCommand(600), 
-                    DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * (6 - 2.2), TILE_SIZE_MM * 0.8, true, 0))
-                  })
-             }),
-            Score(),//=====================  
+         ManualDrive::driveTank(-25, -50, 600),
+         DriveIntoElement(DriveToSetpoint::getCommand(TILE_SIZE_MM * 4.127, TILE_SIZE_MM * 2, RouteType::EUCLIDEAN, -100)), 
+         FrontRunElevatorSetpoint::getCommand(1),  
+         DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 4.1, TILE_SIZE_MM, false, -100)), 
+         Score(), 
 
-            ResetPose::getCommand({ResetFace::LEFT, ResetFace::BACK}),
-            AlignWithAxis::getCommand(TILE_SIZE_MM * 5.5, AlignmentAxis::HORI), 
-            TurnToHeading::getCommand(270), 
-            DriveIntoElement(DriveForward::getCommand(TILE_SIZE_MM)),  
-            WaitFor::getCommand(250), 
-            ParallelCommandGroup::makeGroup({
-                SequentialCommandGroup::makeGroup({ 
-                    WaitFor::getCommand(350),
-                    FrontRunElevatorSetpoint::getCommand(11, 25.4)
-                }),
-                AlignWithAxis::getCommand(TILE_SIZE_MM * 0.6, AlignmentAxis::VERT), 
-            }),
-            DriveIntoGoal(DriveToSetpoint::getCommand(TILE_SIZE_MM * 4, TILE_SIZE_MM * 0.39, RouteType::EUCLIDEAN)), 
-            Score(),//===================== 
-            
-            ResetPose::getCommand({ResetFace::LEFT, ResetFace::BACK}),
-            AlignWithAxis::getCommand(TILE_SIZE_MM * 5.5, AlignmentAxis::HORI), 
-            TurnToHeading::getCommand(270), 
-            DriveIntoElement(DriveForward::getCommand(TILE_SIZE_MM * 1.25)), 
-            DriveForward::getCommand(-TILE_SIZE_MM*0.5),
-            FrontRunElevatorSetpoint::getCommand(12, 25.4), 
-            WaitFor::getCommand(400),
-            DriveIntoGoal(DriveToSetpoint::getCommand(TILE_SIZE_MM * 4, TILE_SIZE_MM * 0.5, RouteType::EUCLIDEAN)), 
-            Score(),//=====================  
+         ManualDrive::driveTank(-25, -50, 600),
+         DriveIntoElement(DriveToSetpoint::getCommand(TILE_SIZE_MM * 5.025, TILE_SIZE_MM, RouteType::EUCLIDEAN, -50)),
+         FrontRunElevatorSetpoint::getCommand(2.5),
+         WaitFor::getCommand(300),
+         DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 4, TILE_SIZE_MM * 0.9, false, -150)), 
+         Score(),  
 
-            ResetPose::getCommand({ResetFace::LEFT, ResetFace::BACK}),
-            AlignWithAxis::getCommand(TILE_SIZE_MM * 5.5, AlignmentAxis::HORI), 
-            TurnToHeading::getCommand(270),  
-            DriveIntoElement(DriveForward::getCommand(TILE_SIZE_MM * 1)), 
-            DriveForward::getCommand(-TILE_SIZE_MM*0.5), 
-            ParallelCommandGroup::makeGroup( 
-               {  
-                SequentialCommandGroup::makeGroup( 
-                  { 
-                    WaitFor::getCommand(250), 
-                    FrontRunElevatorSetpoint::getCommand(5, 25.4),
-                  }
-                ), 
-                SequentialCommandGroup::makeGroup({ 
-                  FaceTarget::getCommand(TILE_SIZE_MM * 2.6, TILE_SIZE_MM * 3), 
-                  DriveIntoGoal(ApproachTarget::getCommand(TILE_SIZE_MM * 2.6, TILE_SIZE_MM * 3))
-                })
-               }
-            ),
-            Score()//================
+         ResetPose::getCommand({ResetFace::BACK, ResetFace::LEFT}), 
+         AlignWithAxis::getCommand(TILE_SIZE_MM * 5.4, AlignmentAxis::HORI), 
+         //TurnToHeading::getCommand(270),
+         DriveIntoElement(DriveToSetpoint::getCommand(TILE_SIZE_MM * 5.4, 0, RouteType::EUCLIDEAN, -50)), 
+         ManualDrive::driveArcade(-55, 0, 500),  
+         FrontRunElevatorSetpoint::getCommand(4.25),
+         DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 4, TILE_SIZE_MM * 0.625, false, -150)),
+         Score(),  
+
+         ResetPose::getCommand({ResetFace::BACK, ResetFace::LEFT}), 
+         AlignWithAxis::getCommand(TILE_SIZE_MM * 5.4, AlignmentAxis::HORI), 
+         DriveIntoElement(DriveToSetpoint::getCommand(TILE_SIZE_MM * 5.4, 0, RouteType::EUCLIDEAN, -50)),
+         ManualDrive::driveArcade(-50, 0, 500),  
+         FrontRunElevatorSetpoint::getCommand(5.1),
+         DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 4, TILE_SIZE_MM * 0.625, false, -150)),
+         Score(), 
+         
+        
 
          });
 }

@@ -1,55 +1,26 @@
 #ifndef __TOGGLE_H__ 
 #define __TOGGLE_H__ 
 
-#include "../architecture/subsystem.h"
-#include "../architecture/command.h"
+#include "../architecture/dataStream.h"
 
-class Toggle : public Subsystem { 
+class Toggle : public DataStream { 
 
-    private:    
-      static Toggle* globalPtr; 
+    private:
 
-      vex::motor toggle;
+      //vex::motor toggle;
       vex::optical colorSensor; 
 
-    public:  
+    public:
 
-      static Toggle& getObject(); 
+      //static Toggle& getObject(); 
 
       Toggle();
       
       void init() override; 
-      void periodic() override; 
-      void updateTelemetry() override; 
-      void stop() override;
+      void refreshData() override; 
+      
 }; 
 
 
 
-class RunToggle : public Command<Toggle> {  
-
-  private:  
-  
-   Toggle& toggleRef; 
-
-  public:   
-
-   static CommandInterface* getCommand(){ 
-      return new RunToggle(Toggle::getObject()); 
-   } 
-
-   RunToggle(Toggle& toggle) :   
-   Command<Toggle>(toggle),
-   toggleRef(toggle)
-   {};   
-
-  protected:  
-
-   void start() override; 
-   void periodic() override; 
-   bool isOver() override; 
-   void end() override;
-};
-
-
-#endif 
+#endif

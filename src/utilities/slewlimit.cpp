@@ -4,8 +4,8 @@
 void SRLimiter::limit(double& output){  
     double delta = Brain.Timer.time() - lastTimestamp; //Millis 
 
-    double maxVal = previousOutput + (maxJ * delta); 
-    double minVal = previousOutput - (maxJ * delta);
+    double maxVal = previousOutput + (maxJ * (delta/1000.0)); 
+    double minVal = previousOutput - (maxJ * (delta/1000.0));
     
     output = maxVal < output ? maxVal : (minVal > output ? minVal : output); 
     

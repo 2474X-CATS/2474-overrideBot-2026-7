@@ -7,7 +7,7 @@ const double Odometry::GOAL_WIDTH = 6 * 25.4;
 const double Odometry::MATCHLOAD_CLEARANCE_MM = 250;   
 
 const double Odometry::OFFSET_COR_X = 0;
-const double Odometry::OFFSET_COR_Y = 0;
+const double Odometry::OFFSET_COR_Y = 0.25 * 25.4;
 
 //const Odometry* Odometry::obj = nullptr;
 
@@ -143,7 +143,8 @@ Odometry::Odometry():
            (EntrySet){"factor_right", EntryType::BOOL}, 
            (EntrySet){"factor_front", EntryType::BOOL}, 
            (EntrySet){"factor_back", EntryType::BOOL},
-           (EntrySet){"opened", EntryType::BOOL}
+           (EntrySet){"opened", EntryType::BOOL},
+           (EntrySet){"cemented", EntryType::BOOL}
        }
     ),
     gyro(vex::inertial(vex::PORT14)), 
@@ -152,19 +153,22 @@ Odometry::Odometry():
     frontDist(vex::distance(vex::PORT5)),
     leftDist(vex::distance(vex::PORT13)),
     rightDist(vex::distance(vex::PORT4)), 
-    backDist(vex::distance(vex::PORT21))
+    backDist(vex::distance(vex::PORT12))
     { 
        set<bool>("oriented_c", true); 
     }; 
 
 void Odometry::init(){  
    linRot.setReversed(true);  
-   angRot.setReversed(true);  
-
+   //angRot.setReversed(true);  
+   linRot.setPosition(0, vex::rotationUnits::rev); 
+   angRot.setPosition(0, vex::rotationUnits::rev);
    gyro.calibrate();
    while (gyro.isCalibrating()){ 
     vex::this_thread::yield();
-   }  
+   }    
+   lastFwdPos = 0; 
+   lastStrafePos = 0;
 } 
 
 double Odometry::getHeading(){ 
@@ -183,24 +187,25 @@ double Odometry::getProcessedHeading(){
   return heading; 
 }
 
-double Odometry::getOmega(){ 
-  double omega = gyro.gyroRate(vex::axisType::zaxis, vex::velocityUnits::dps);    
-  if (get<bool>("oriented_c")){
-      omega *= -1;
-  }   
-  return omega; 
+double Odometry::getTheta(){ 
+  double currentHeading = getHeading();
+  double trans = angleDifference(currentHeading, lastHeading);
+  lastHeading = currentHeading;
+  return trans;
 }
 
-double Odometry::getStrafeVelocity(){ 
-  double strVelocity = (angRot.velocity(vex::velocityUnits::rpm) / 60) * 2 * M_PI * INERTIAL_WHEEL_RADIUS;  
-  strVelocity = RobotState::getStateOf("inverted") ? -strVelocity : strVelocity;
-  return strVelocity;
+double Odometry::getStrafeTrans(){ 
+  double currentPos = angRot.position(vex::rotationUnits::rev);
+  double trans = (currentPos - lastStrafePos) * 2 * M_PI * INERTIAL_WHEEL_RADIUS;  
+  lastStrafePos = currentPos;
+  return 0;//trans;
 }
 
-double Odometry::getForwardVelocity(){ 
-  double fwdVelocity = (linRot.velocity(vex::velocityUnits::rpm) / 60) * 2 * M_PI * INERTIAL_WHEEL_RADIUS; 
-  fwdVelocity = RobotState::getStateOf("inverted") ? -fwdVelocity : fwdVelocity; 
-  return fwdVelocity;
+double Odometry::getForwardTrans(){  
+  double currentPos = linRot.position(vex::rotationUnits::rev);
+  double trans = (currentPos - lastFwdPos) * 2 * M_PI * INERTIAL_WHEEL_RADIUS;  
+  lastFwdPos = currentPos;
+  return trans;
 }
 
 void Odometry::deriveSimpleTranslations(double& xTrans, double &yTrans, double forwardDist, double strafeDist, double heading){ 
@@ -209,10 +214,10 @@ void Odometry::deriveSimpleTranslations(double& xTrans, double &yTrans, double f
 } 
 
 void Odometry::deriveArcTranslations(double& xTrans, double& yTrans, double forwardDist, double strafeDist, double thetaTrans, double heading){ 
-  if (fabs(toRadians(thetaTrans)) < 0.001){ 
+  if (fabs(thetaTrans) < 0.001){ 
     deriveSimpleTranslations(xTrans, yTrans, forwardDist, strafeDist, heading); 
   } else { 
-    double thetaTrans = toRadians(thetaTrans); 
+    thetaTrans = toRadians(thetaTrans); 
     double radsHeading = toRadians(heading);
 
     double rFwd = forwardDist / thetaTrans;
@@ -224,8 +229,8 @@ void Odometry::deriveArcTranslations(double& xTrans, double& yTrans, double forw
     double xTransStr = rStr * (1 - cos(thetaTrans)); 
     double yTransStr = rStr * sin(thetaTrans);  
     
-    double relX = xTransFwd;//+ xTransStr; 
-    double relY = yTransFwd;//+ yTransStr;
+    double relX = xTransFwd + xTransStr; 
+    double relY = yTransFwd + yTransStr;
     
     xTrans = relX * cos(radsHeading) + relY * sin(radsHeading); 
     yTrans = relX * sin(radsHeading) + relY * cos(radsHeading);
@@ -233,48 +238,50 @@ void Odometry::deriveArcTranslations(double& xTrans, double& yTrans, double forw
 }
 
 void Odometry::generateReckoningTranslations(double& xTrans, double& yTrans, double delta){ 
-  double currentHeading = getProcessedHeading(); 
-  double strafeVelocity = getStrafeVelocity();
-  double fwdVelocity = getForwardVelocity(); 
-  double omega = getOmega();  
-
-  set<double>("heading_deg", currentHeading); 
-  set<double>("velocity_ms", fwdVelocity); 
-  set<double>("immediate_distance", fwdVelocity * delta);
   
-  deriveArcTranslations(xTrans, yTrans, fwdVelocity * delta, strafeVelocity * delta, omega * delta, currentHeading);
+  double currentHeading = getHeading(); 
+  double strafeTrans = getStrafeTrans();
+  double fwdTrans = getForwardTrans();  
+  double theta = getTheta();
+
+  set<double>("heading_deg", RobotState::getStateOf("inverted") ? angleSum(currentHeading, 180) : currentHeading); 
+  set<double>("velocity_ms",  (RobotState::getStateOf("inverted") ? fwdTrans * -1 : fwdTrans) / delta); 
+  set<double>("immediate_distance", fwdTrans);
+  
+  deriveArcTranslations(xTrans, yTrans, fwdTrans, strafeTrans, theta, currentHeading);
 };
 
 void Odometry::refreshData(){  
-    set<bool>("obstructed", frontDist.objectDistance(vex::distanceUnits::mm) <= 125);
-    double currentTimestamp = Brain.Timer.time();  
-    if (initialized){  
-      double delta = (currentTimestamp - lastTimestamp) / 1000.0;   
+    set<bool>("obstructed", frontDist.objectDistance(vex::distanceUnits::mm) <= 125);  
+    double currentTimestamp = Brain.Timer.time();   
+
+    if (initialized){
+      double delta = (currentTimestamp - lastTimestamp) / 1000.0;    
       
       double xTrans;
       double yTrans;
 
       generateReckoningTranslations(xTrans, yTrans, delta);
-      
+       
+      if (fabs(get<double>("velocity_ms")) > 5 || stillStamp == -1){ 
+        stillStamp = Brain.Timer.time();
+      } 
+
+      set<bool>("cemented", Brain.Timer.time() - stillStamp >= 20);  
+
+
       xCenterOfRot += xTrans;
-      yCenterOfRot += yTrans; 
+      yCenterOfRot += yTrans;
 
-      double headingRads = toRadians(get<double>("heading_deg"));
-     
       if (get<bool>("dr_reset_triggered")){
-        laserCalibrate(xCenterOfRot, yCenterOfRot);
-        xCenterOfRot += (cos(headingRads) * OFFSET_COR_Y + sin(headingRads) * OFFSET_COR_X);
-        yCenterOfRot += (cos(headingRads) * OFFSET_COR_X + sin(headingRads) * OFFSET_COR_Y);
-        set<bool>("dr_reset_triggered", false);
+        laserCalibrate(xCenterOfRot, yCenterOfRot); 
+        //Brain.Screen.print("(%.2f, %.2f)", xCenterOfRot, yCenterOfRot); 
+        //Brain.Screen.newLine();
+        set<bool>("dr_reset_triggered", false); 
       }
 
-      if (get<bool>("proxy_reset_triggered")){
-       resetOffGoal(get<int>("goal_index"), xCenterOfRot, yCenterOfRot); 
-       xCenterOfRot += (cos(headingRads) * OFFSET_COR_Y + sin(headingRads) * OFFSET_COR_X);
-       yCenterOfRot += (cos(headingRads) * OFFSET_COR_X + sin(headingRads) * OFFSET_COR_Y);
-       set<bool>("proxy_reset_triggered", false);
-      }
-  
+      double headingRads = toRadians(getHeading());
+      
       set<double>("x_position_mm", xCenterOfRot - (cos(headingRads) * OFFSET_COR_Y + sin(headingRads) * OFFSET_COR_X));
       set<double>("y_position_mm", yCenterOfRot - (cos(headingRads) * OFFSET_COR_X + sin(headingRads) * OFFSET_COR_Y));
        
@@ -307,7 +314,7 @@ void Odometry::laserCalibrate(double& resX, double& resY){
   double xAccum = 0;
   int xCount = 0;
   double yAccum = 0;
-  int yCount = 0;
+  int yCount = 0; 
   
   if (get<bool>("factor_front")){
      findTranslations(xAccum, yAccum, xCount, yCount, frontDist, 0, 0, (25.4 * 3.501)); 
@@ -315,23 +322,24 @@ void Odometry::laserCalibrate(double& resX, double& resY){
   }
 
   if (get<bool>("factor_left")){ 
-     findTranslations(xAccum, yAccum, xCount, yCount, leftDist, 90, ROBOT_WIDTH_MM/2, 0); 
+     findTranslations(xAccum, yAccum, xCount, yCount, leftDist, 90, 2.136526 * 25.4, 0); 
      set<bool>("factor_left", false);
   }
 
   if (get<bool>("factor_right")){ 
-     findTranslations(xAccum, yAccum, xCount, yCount, rightDist, -90, ROBOT_WIDTH_MM/2, 0); 
+     findTranslations(xAccum, yAccum, xCount, yCount, rightDist, 270, 2.136526 * 25.4, 0); 
      set<bool>("factor_right", false); 
   }   
 
   if (get<bool>("factor_back")){
-     findTranslations(xAccum, yAccum, xCount, yCount, backDist, 180, 0, 3.5 * 25.4);  
+     findTranslations(xAccum, yAccum, xCount, yCount, backDist, 180, 5.0625 * 25.4, 0);  
      set<bool>("factor_back", false); 
   }
-
+  
   if (xCount > 0){ 
     resX = (xAccum * 1.0) / xCount;
-  }  
+  }   
+
   if (yCount > 0){ 
     resY = (yAccum * 1.0) / yCount;
   }
@@ -369,7 +377,8 @@ double Odometry::getApplicableWallHeading(double currentHeading){
 
 void Odometry::findTranslations(double& xCoords, double& yCoords, int& xCount, int& yCount, vex::distance& sensor, double angleOffset, double xOffset, double yOffset){ 
    
-   double sensorHeading = angleSum(getHeading(), angleOffset);
+   double originHeading = getHeading();
+   double sensorHeading = angleSum(originHeading, angleOffset);
    double wallHeading = getApplicableWallHeading(sensorHeading);
    
    sensorHeading = toRadians(angleSum(sensorHeading, wallHeading));  
@@ -377,19 +386,21 @@ void Odometry::findTranslations(double& xCoords, double& yCoords, int& xCount, i
    double distance = cos(sensorHeading) * (sensor.objectDistance(vex::distanceUnits::mm) + xOffset) + sin(sensorHeading) * yOffset; 
    
    double normPosition = distance < 0 ? (TILE_SIZE_MM*6) + distance : distance;  
+   
+   double headingRads = toRadians(originHeading); 
 
    if (wallHeading == 90){
-      yCoords += normPosition;
+      yCoords += normPosition + (cos(headingRads) * OFFSET_COR_X + sin(headingRads) * OFFSET_COR_Y);
       yCount++;
    } else { 
-      xCoords += normPosition;
+      xCoords += normPosition + (cos(headingRads) * OFFSET_COR_Y + sin(headingRads) * OFFSET_COR_X);
       xCount++;
    } 
 }
 
 void Odometry::calibratePerspective(){
   if (RobotState::getStateOf("starting_left")){
-   for (int i = 0; i < 8; i++){ 
+   for (int i = 0; i < 8; i++){
      Location* currentLocation = getLocation(i);  
      string name = currentLocation->getName(); 
      bool vertical = (name[0] == 'a' && name[4] == 'f') || (name[0] == 'o' && name[4] == 'n');
@@ -403,7 +414,8 @@ void Odometry::calibratePerspective(){
    xCenterOfRot = (TILE_SIZE_MM * 3) - ROBOT_WIDTH_MM + (2.551 * 25.4); 
   }
 
-  gyro.setHeading(90, vex::rotationUnits::deg);
+  gyro.setHeading(90, vex::rotationUnits::deg); 
+  lastHeading = 90;
  
   yCenterOfRot = (ROBOT_LENGTH_MM/2.0); 
 

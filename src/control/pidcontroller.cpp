@@ -42,7 +42,12 @@ double pidcontroller::calculate(double position, double timestamp)
          integral = iLimit;
       else if (integral < -iLimit)
          integral = -iLimit;
-   } 
+   }   
+
+   if (copysign(1, error) != copysign(1, integral)){ 
+      integral = 0;
+   }
+
    if (prevError != 0){ 
       derivative = (error - prevError) / dt;
    } else { 

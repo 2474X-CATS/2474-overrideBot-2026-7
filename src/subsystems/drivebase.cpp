@@ -53,7 +53,9 @@ rightMotors(rightFront, rightBack, rightMid)
 
 void Drivebase::init(){ 
   leftMotors.setStopping(vex::brakeType::brake);  
-  rightMotors.setStopping(vex::brakeType::brake);
+  rightMotors.setStopping(vex::brakeType::brake); 
+  accelLimiter = new SRLimiter(72);
+  alphaLimiter = new SRLimiter(72); 
 }
 
 Drivebase& Drivebase::getObject(){
@@ -73,11 +75,11 @@ void Drivebase::stop(){
     rightMotors.stop();
 } 
 
-void Drivebase::manualDrive(double voltageDrive, double voltageTurn){     
+void Drivebase::manualDrive(double voltageDrive, double voltageTurn){      
     tankDrive(voltageDrive + voltageTurn, voltageDrive - voltageTurn);
 }
 
-void Drivebase::tankDrive(double leftSpeed, double rightSpeed){  
+void Drivebase::tankDrive(double leftSpeed, double rightSpeed){     
   if (RobotState::getStateOf("inverted")){
     leftMotors.spin(vex::directionType::rev, -rightSpeed, vex::voltageUnits::volt);
     rightMotors.spin(vex::directionType::fwd, -leftSpeed, vex::voltageUnits::volt); 
@@ -91,12 +93,13 @@ void Drivebase::arcadeDrive(double speed, double rotation){
     speed *= DRIVE_SENSITIVITY / 100 * 12.0; 
     rotation *= TURN_SENSITIVITY / 100 * 12.0;
     
+    accelLimiter->limit(speed); 
+    alphaLimiter->limit(rotation); 
+
     manualDrive(speed, rotation);
-    
-}   
+}
 
 ///-------------------------------------------------------------------------------------- 
-
 
 const double DriveForward::PID_CONSTANTS_KP = 12.0/(TILE_SIZE_MM*1.4);//12.0/(TILE_SIZE_MM * (1 - 0.22));//(TILE_SIZE_MM * 1.415); //0.001;//75;
 const double DriveForward::PID_CONSTANTS_KI = 0.000;
@@ -123,7 +126,9 @@ void DriveForward::start(){
     PIDConstants straightenConstants;
     straightenConstants.P = TurnToHeading::PID_CONSTANTS_KP;//STRAIGHTEN_PID_KP; 
     straightenConstants.I = TurnToHeading::PID_CONSTANTS_KI;//STRAIGHTEN_PID_KI; 
-    straightenConstants.D = TurnToHeading::PID_CONSTANTS_KD;//STRAIGHTEN_PID_KD;
+    straightenConstants.D = TurnToHeading::PID_CONSTANTS_KD;//STRAIGHTEN_PID_KD; 
+    straightenConstants.iLimit = 2.35 * 2; 
+    straightenConstants.maximumOutput = 9.65;
 
     controller = new pidcontroller(pidConstants, fabs(distance));   
     straightener = new pidcontroller(straightenConstants, 0); 
@@ -136,8 +141,8 @@ void DriveForward::start(){
 void DriveForward::periodic(){   
     double distTraveled = getDistTraveled();  
 
-    Telemetry::inst.placeValueAt<double>(fabs(distance), "graph", "zero");
-    Telemetry::inst.placeValueAt<double>(distTraveled, "graph", "error"); 
+    //Telemetry::inst.placeValueAt<double>(fabs(distance), "graph", "zero");
+    //Telemetry::inst.placeValueAt<double>(distTraveled, "graph", "error"); 
 
     double speed = controller->calculate(distTraveled, Brain.Timer.time()) * copysign(1, distance); 
     double turnCorrection = straightener->calculate(angleDifference(getAnchorAngle(), Telemetry::inst.getValueAt<double>("odometry", "heading_deg")), Brain.Timer.time());
@@ -165,9 +170,9 @@ void DriveForward::setDistance(double dist){
 
 //------------------------------------------------------------- 
 
-const double TurnToHeading::PID_CONSTANTS_KP = 12.0/75;
-const double TurnToHeading::PID_CONSTANTS_KI = 0.000;//0.110;
-const double TurnToHeading::PID_CONSTANTS_KD = 0.01;
+const double TurnToHeading::PID_CONSTANTS_KP = 12.0/75;//12.0/75;
+const double TurnToHeading::PID_CONSTANTS_KI = 0.5; //0.01;//0.110;
+const double TurnToHeading::PID_CONSTANTS_KD = 0.0275;//0.00875;//0.01;
 
 void TurnToHeading::start(){ 
    PIDConstants pidConstants;
@@ -175,10 +180,11 @@ void TurnToHeading::start(){
    pidConstants.P = PID_CONSTANTS_KP; 
    pidConstants.I = PID_CONSTANTS_KI; 
    pidConstants.D = PID_CONSTANTS_KD; 
-   pidConstants.maximumOutput = 8;
-   pidConstants.minimumOutput = 2.35; 
-   pidConstants.errorTolerance = 0.5;
-     
+   pidConstants.maximumOutput = 9.5;
+   pidConstants.minimumOutput = 0;
+   pidConstants.iLimit = 2.5 * 2;
+   pidConstants.errorTolerance = 0.25;
+
    controller = new pidcontroller(pidConstants, 0); 
    controller->setLastTimestamp(Brain.Timer.time());   
 
@@ -186,8 +192,8 @@ void TurnToHeading::start(){
 
 void TurnToHeading::periodic(){
     double error = getError(); 
-    //Telemetry::inst.placeValueAt<double>(0, "graph", "zero");
-    Telemetry::inst.placeValueAt<double>(error, "graph", "error");
+    Telemetry::inst.placeValueAt<double>(0, "graph_data", "setpoint");
+    Telemetry::inst.placeValueAt<double>(error, "graph_data", "error");
     double output = controller->calculate(error, Brain.Timer.time());   
     drivebaseRef.manualDrive(0, output);
 }
@@ -220,7 +226,7 @@ void Pivot::start(){
    pidConsts.I = PIV_PID_CONSTANTS_KI; 
    pidConsts.D = PIV_PID_CONSTANTS_KD; 
    pidConsts.errorTolerance = 0.5;
-   pidConsts.minimumOutput = 4;
+   pidConsts.minimumOutput = 2;
    pidConsts.maximumOutput = 12; /// ((arcRadius + Drivebase::TRACK_WIDTH_MM/2) / (Drivebase::TRACK_WIDTH_MM/2));
    //ratio of driving to turning stays the same
    controller = new pidcontroller(pidConsts, 0); 
@@ -232,9 +238,9 @@ void Pivot::periodic(){
    double currentAngle = Telemetry::inst.getValueAt<double>("odometry", "heading_deg");  
    double error = angleDifference(setpointAngle, currentAngle); 
    
-   Telemetry::inst.placeValueAt<double>(error, "graph", "error"); 
+   //Telemetry::inst.placeValueAt<double>(error, "graph", "error"); 
 
-   double feedback = -controller->calculate(error, Brain.Timer.time()); 
+   double feedback = controller->calculate(error, Brain.Timer.time()); 
 
    //double leftOutput = feedback * ((arcRadius - Drivebase::TRACK_WIDTH_MM/2.0) / (Drivebase::TRACK_WIDTH_MM/2.0));
    //double rightOutput = feedback * ((arcRadius + Drivebase::TRACK_WIDTH_MM/2.0) / (Drivebase::TRACK_WIDTH_MM/2.0)); 
@@ -419,8 +425,8 @@ void MoveToPoint::start(){
     turnConsts.P = TurnToHeading::PID_CONSTANTS_KP;
     turnConsts.I = TurnToHeading::PID_CONSTANTS_KI;
     turnConsts.D = TurnToHeading::PID_CONSTANTS_KD; 
-    turnConsts.maximumOutput = 12; 
-    //turnConsts.minimumOutput = 1.5;
+    turnConsts.maximumOutput = 9.5; 
+    turnConsts.iLimit = 2.5 * 2;
 
     driveConsts.P = DriveForward::PID_CONSTANTS_KP;
     driveConsts.I = DriveForward::PID_CONSTANTS_KI;
@@ -482,33 +488,9 @@ double MoveToPoint::getLinError(){
 double MoveToPoint::getAngError(){  
     double currentX = Telemetry::inst.getValueAt<double>("odometry", "x_position_mm"); 
     double currentY = Telemetry::inst.getValueAt<double>("odometry", "y_position_mm"); 
-
     double refHeading = angleSum(toDegrees(atan2(setpY - currentY, setpX - currentX)), 0);  
-
     return angleDifference(refHeading, Telemetry::inst.getValueAt<double>("odometry", "heading_deg"));
 }
 
 //--------------------------------------------------------------------------
 
-/*
-void Toggle::start(){ 
-    startTime = Brain.Timer.time(); 
-} 
-
-void Toggle::periodic(){ 
-   int timePassed = Brain.Timer.time() - startTime; 
-   if (timePassed < 400){  
-      drivebaseRef.manualDrive(4, 0); 
-   } else { 
-      drivebaseRef.manualDrive(-7, 0);
-   }
-}  
-
-bool Toggle::isOver(){ 
-  return Brain.Timer.time() - startTime >= 750;
-} 
-
-void Toggle::end(){ 
-  drivebaseRef.manualDrive(0,0);
-}
-*/

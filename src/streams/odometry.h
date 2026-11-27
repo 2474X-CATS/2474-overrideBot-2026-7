@@ -43,7 +43,13 @@ class Odometry : public DataStream {
     private:
 
        double xCenterOfRot;
-       double yCenterOfRot;
+       double yCenterOfRot; 
+
+       double lastFwdPos = 0;
+       double lastStrafePos = 0; 
+       double lastHeading; 
+
+       int stillStamp = -1; 
 
        void calibratePerspective();
 
@@ -65,11 +71,11 @@ class Odometry : public DataStream {
       
        //------------------------------------------------------- 
       
-       double getStrafeVelocity(); //Side to side Displacement (make up for drift)
+       double getStrafeTrans(); //Side to side Displacement (make up for drift)
 
-       double getForwardVelocity(); //Forward Displacement
+       double getForwardTrans(); //Forward Displacement
 
-       double getOmega(); //The angular displacement from last frame 
+       double getTheta(); //The angular displacement from last frame 
 
        double getProcessedHeading(); 
        

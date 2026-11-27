@@ -8,6 +8,7 @@
 #include "../control/pidcontroller.h" 
 #include "../control/trapezoidalMotion.h"  
 
+#include "../utilities/slewlimit.h"
 #include "../streams/odometry.h" 
 
 class Drivebase : public Subsystem { 
@@ -33,7 +34,10 @@ class Drivebase : public Subsystem {
       static Drivebase* globalPtr;  
  
       static const double TURN_SENSITIVITY; 
-      static const double DRIVE_SENSITIVITY; 
+      static const double DRIVE_SENSITIVITY;  
+
+      SRLimiter* accelLimiter = nullptr;
+      SRLimiter* alphaLimiter = nullptr;
 
       vex::motor leftFront;  
       vex::motor leftMid;
@@ -341,7 +345,7 @@ class DriveToSetpoint : public SequentialCommandGroup {
     RouteType path;
 
     double setpointX;
-    double setpointY;
+    double setpointY;  
 
     void calibrateSetpoints_man_xy(double currentX, double currentY, double currentAngle);
     void calibrateSetpoints_man_yx(double currentX, double currentY, double currentAngle); 
@@ -356,6 +360,10 @@ class DriveToSetpoint : public SequentialCommandGroup {
 
     static CommandInterface* getCommand(double x, double y, RouteType route){ 
        return new DriveToSetpoint(x, y, route, 0);
+    }  
+
+    static CommandInterface* getCommand(double x, double y, RouteType route, double overshoot){ 
+       return new DriveToSetpoint(x, y, route, overshoot);
     } 
 
     DriveToSetpoint(double x, double y, RouteType route, double offset) :  
