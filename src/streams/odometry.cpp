@@ -263,12 +263,11 @@ void Odometry::refreshData(){
 
       generateReckoningTranslations(xTrans, yTrans, delta);
        
-      if (fabs(get<double>("velocity_ms")) > 5 || stillStamp == -1){ 
+      if (stillStamp == -1 || fabs(get<double>("velocity_ms")) > 5){ 
         stillStamp = Brain.Timer.time();
       } 
-
-      set<bool>("cemented", Brain.Timer.time() - stillStamp >= 20);  
-
+      
+      set<bool>("cemented", Brain.Timer.time() - stillStamp >= 100);  
 
       xCenterOfRot += xTrans;
       yCenterOfRot += yTrans;

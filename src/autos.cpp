@@ -193,9 +193,8 @@ vector<CommandInterface*> alliance_split_right(){
        Clench(), 
        TurnToHeading::getCommand(315),  
        FrontRunElevatorSetpoint::getCommand(1),
-       //DriveForward::getCommand(-500),
-       ManualDrive::driveArcade(-60,0, 500),
-       DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 4, TILE_SIZE_MM * 0.7, false, -100), 500),  
+       ManualDrive::driveArcade(-60,0, 600),
+       DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 4, TILE_SIZE_MM * 0.675, false, -100), 500),  
        Score(),  
       }
     );
@@ -232,10 +231,113 @@ vector<CommandInterface*> elim_wall_run_right(){
        ManualDrive::driveArcade(50, 0, 200), 
        Clench(), 
        TurnToHeading::getCommand(315),  
-       FrontRunElevatorSetpoint::getCommand(2.5),
        ManualDrive::driveArcade(-50, 1, 500), 
+       FrontRunElevatorSetpoint::getCommand(2.5), 
        DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 2, TILE_SIZE_MM * 0.675, false, -100)),  
        Score(),  
+      }
+    );
+} 
+
+vector<CommandInterface*> alliance_split_left(){ 
+  return RoutineWrap(  
+      {    
+       ResetPose::getCommand({ResetFace::LEFT, ResetFace::RIGHT, ResetFace::BACK}),
+       WaitForToggle(),
+       FrontRunElevatorSetpoint::getCommand(0),  
+       DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 4, TILE_SIZE_MM, false, -150)), 
+       Score(),  
+
+       ManualDrive::driveArcade(-50, 0, 300),  
+       TurnToHeading::getCommand(345), 
+       ManualDrive::driveArcade(50, 25, 500), 
+       ManualDrive::driveTank(60, 0, 300), 
+       Clench(), 
+       
+
+       TurnToHeading::getCommand(335), 
+       ManualDrive::driveArcade(-50,0, 600),  
+       FrontRunElevatorSetpoint::getCommand(1), 
+       DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 4, TILE_SIZE_MM * 0.9, false, -100), 500),  
+       Score(),   
+       
+       ManualDrive::driveArcade(-50,0,250),   
+       ModifyRobotState::getCommand("robot_state", "inverted", true),
+       DriveToSetpoint::getCommand(TILE_SIZE_MM * 2.5, TILE_SIZE_MM * 0.4, RouteType::EUCLIDEAN, 150), 
+       ModifyRobotState::getCommand("robot_state", "inverted", false),   
+       
+ 
+       TurnToHeading::getCommand(200),  
+       ManualDrive::driveArcade(60, -25, 300), 
+       ManualDrive::driveTank(0, 60, 400),  
+       Clench(),
+       TurnToHeading::getCommand(195), 
+       ManualDrive::driveArcade(-60,0, 600), 
+       FrontRunElevatorSetpoint::getCommand(2.5),
+       DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 2, TILE_SIZE_MM * 0.65, false, -100))     
+       
+      }
+    );
+} 
+
+vector<CommandInterface*> elim_wall_run_left(){ 
+  return RoutineWrap(  
+      {    
+       ResetPose::getCommand({ResetFace::LEFT, ResetFace::RIGHT, ResetFace::BACK}),
+       WaitForToggle(),
+       FrontRunElevatorSetpoint::getCommand(0),  
+       DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 4, TILE_SIZE_MM, false, -150)), 
+       Score(),  
+
+       ManualDrive::driveArcade(-50, 0, 300),  
+       TurnToHeading::getCommand(345), 
+       ManualDrive::driveArcade(50, 25, 500), 
+       ManualDrive::driveTank(60, 0, 300), 
+       Clench(), 
+       
+
+       TurnToHeading::getCommand(335), 
+       ManualDrive::driveArcade(-50,0, 600),  
+       FrontRunElevatorSetpoint::getCommand(1), 
+       DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 4, TILE_SIZE_MM * 0.9, false, -100), 500),  
+       Score(),   
+       
+       ManualDrive::driveArcade(-50,0,250),   
+       ModifyRobotState::getCommand("robot_state", "inverted", true),
+       DriveToSetpoint::getCommand(TILE_SIZE_MM * 2.5, TILE_SIZE_MM * 0.4, RouteType::EUCLIDEAN, 150), 
+       ModifyRobotState::getCommand("robot_state", "inverted", false),   
+       
+ 
+       TurnToHeading::getCommand(200),  
+       ManualDrive::driveArcade(60, -25, 300), 
+       ManualDrive::driveTank(0, 60, 400),  
+       Clench(),
+       TurnToHeading::getCommand(195), 
+       ManualDrive::driveArcade(-60,0, 600), 
+       FrontRunElevatorSetpoint::getCommand(2.5),
+       DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 4, TILE_SIZE_MM * 0.6, false, -100))
+       /*
+       WaitFor::getCommand(250),
+       ManualDrive::driveArcade(50, 0, 200),   
+       WaitFor::getCommand(250),
+
+       
+       ManualDrive::driveTank(-35, 100, 250),   
+       WaitFor::getCommand(250),
+       ManualDrive::driveArcade(50, -10, 250),   
+       WaitFor::getCommand(250),
+       */
+
+       /*
+       Clench(), 
+       TurnToHeading::getCommand(225),
+       ManualDrive::driveArcade(-60,0, 600), 
+       FrontRunElevatorSetpoint::getCommand(2.5),
+       DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 4, TILE_SIZE_MM * 0.7, false, -100), 750),  
+       Score(),    
+       */    
+       
+
       }
     );
 }

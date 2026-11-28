@@ -171,7 +171,7 @@ void DriveForward::setDistance(double dist){
 //------------------------------------------------------------- 
 
 const double TurnToHeading::PID_CONSTANTS_KP = 12.0/75;//12.0/75;
-const double TurnToHeading::PID_CONSTANTS_KI = 0.5; //0.01;//0.110;
+const double TurnToHeading::PID_CONSTANTS_KI = 2.5;//0.5; //0.01;//0.110;
 const double TurnToHeading::PID_CONSTANTS_KD = 0.0275;//0.00875;//0.01;
 
 void TurnToHeading::start(){ 
@@ -182,7 +182,7 @@ void TurnToHeading::start(){
    pidConstants.D = PID_CONSTANTS_KD; 
    pidConstants.maximumOutput = 9.5;
    pidConstants.minimumOutput = 0;
-   pidConstants.iLimit = 2.5 * 2;
+   pidConstants.iLimit = 1;
    pidConstants.errorTolerance = 0.25;
 
    controller = new pidcontroller(pidConstants, 0); 
@@ -426,7 +426,7 @@ void MoveToPoint::start(){
     turnConsts.I = TurnToHeading::PID_CONSTANTS_KI;
     turnConsts.D = TurnToHeading::PID_CONSTANTS_KD; 
     turnConsts.maximumOutput = 9.5; 
-    turnConsts.iLimit = 2.5 * 2;
+    turnConsts.iLimit = 1;
 
     driveConsts.P = DriveForward::PID_CONSTANTS_KP;
     driveConsts.I = DriveForward::PID_CONSTANTS_KI;

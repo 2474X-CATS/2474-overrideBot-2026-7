@@ -133,8 +133,9 @@ int main()
   //testDrive();  
   
   testAuto( 
-      //cuz_lovejoy_asked() 
-      elim_wall_run_right()
+      //elim_wall_run_right() 
+      alliance_split_right() 
+      //two_pin_alliance_right()
   );   
   
   
