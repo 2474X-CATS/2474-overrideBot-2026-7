@@ -44,13 +44,14 @@ void Elevator::init(){
     rot.setReversed(true);
     rot.setPosition(0, vex::rotationUnits::rev); 
     
-    PIDConstants elevPID; 
-    elevPID.P = 0.01; 
+    PIDConstants elevPID;  
+
+    elevPID.P = 0.01;
     elevPID.I = 4.75;  
     elevPID.D = 0.001;
     elevPID.iLimit = 1;
-    elevPID.errorTolerance = 7.5;
-    elevPID.maximumOutput = 12 - 4.75;
+    elevPID.errorTolerance = 5;
+    elevPID.maximumOutput = 12;
     
     currentSetpoint = 0;  
     controller = new pidcontroller(elevPID, 0); 
@@ -87,7 +88,7 @@ void Elevator::move(double output){
 void Elevator::periodic(){
    double elevatorOutput;  
    if (poached){ 
-      if (Brain.Timer.time() - poachTimestamp > 250){ 
+      if (Brain.Timer.time() - poachTimestamp > 200){ 
          poached = false;
       }
    } else if (get<bool>("poach_requested")){ 
@@ -99,22 +100,18 @@ void Elevator::periodic(){
    if (poached){
        elevatorOutput = 5; 
    } else if (currentState == ElevatorState::E_PURSUING){    
-     /*
-     if (currentSetpoint > getPosition()){ 
-       elevatorOutput = 8;
-     } else { >
-       elevatorOutput = -8;
-     } 
-     */    
      Telemetry::inst.placeValueAt<double>(controller->getSetpoint(), "graph_data", "setpoint");
      Telemetry::inst.placeValueAt<double>(getPosition(), "graph_data", "error");
-     if (controller->getSetpoint() == 0){ 
+     if (controller->getSetpoint() <= 0){ 
       elevatorOutput = -6;
      } else { 
       elevatorOutput = controller->calculate(getPosition(), Brain.Timer.time());
      }
-   } else if (currentState == ElevatorState::E_HOLDING){ 
-     elevatorOutput = PRIMING_SPEED * raisingDirection; 
+   } else if (currentState == ElevatorState::E_HOLDING){  
+     elevatorOutput = PRIMING_SPEED * raisingDirection;  
+     if (RobotState::getStateOf("multistack")){ 
+      elevatorOutput *= 0.5;
+     }
    } else {
      elevatorOutput = -6;
    }   
@@ -185,10 +182,9 @@ void Elevator::findNextSetpoint(){
    SuperStructurePosition pos = static_cast<SuperStructurePosition>(Telemetry::inst.getValueAt<int>("ss_manager", "position"));
    switch (pos){
       case MATCHLOADING:
-          setSetpoint(0);
+          setSetpoint(-2.5);
           break;
       case AUTO:
-          currentSetpoint = -1;
           if (get<bool>("active")){
             currentState = ElevatorState::E_SCORING;
             scoreStamp = Brain.Timer.time(); 

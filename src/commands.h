@@ -49,10 +49,10 @@ class ModifyRobotState : public Command<DummySystem> {
       {};
     
     protected:
-      void start() override;
+      void start() override {return;};
       void periodic() override; 
       bool isOver() override;
-      void end() override;
+      void end() override {return;};
 };
 
 class WaitFor : public Command<DummySystem>{   
@@ -73,9 +73,9 @@ class WaitFor : public Command<DummySystem>{
     
     protected:
       void start() override; 
-      void periodic() override; 
+      void periodic() override {return;}; 
       bool isOver() override;  
-      void end() override;
+      void end() override{return;};
 };  
 
 class WaitUntil : public Command<DummySystem> { 
@@ -100,11 +100,44 @@ class WaitUntil : public Command<DummySystem> {
        {}; 
 
     protected:    
-      void start() override; 
-      void periodic() override; 
+      void start() override {return;}; 
+      void periodic() override{return;}; 
       bool isOver() override;  
-      void end() override;
+      void end() override{return;};
 };  
+
+class WaitUntilValue : public Command<DummySystem> { 
+    private:  
+
+       std::string directory; 
+       std::string name; 
+       int transform;
+       double comparisonValue; 
+
+    public:
+
+       static CommandInterface* isLessThan(std::string dir, std::string nm, double compValue){ 
+         return new WaitUntilValue(GLOBAL_DUMMY, dir, nm, compValue, -1);
+       } 
+ 
+       static CommandInterface* isGreaterThan(std::string dir, std::string nm, double compValue){ 
+         return new WaitUntilValue(GLOBAL_DUMMY, dir, nm, compValue, 1);
+       }
+       
+       WaitUntilValue(DummySystem& dummy, std::string dir, std::string nm, double compVal, int sign): 
+       Command<DummySystem>(dummy),   
+       directory(dir),
+       name(nm), 
+       comparisonValue(compVal), 
+       transform(sign)
+       {}; 
+
+    protected:    
+      void start() override {return;}; 
+      void periodic() override{return;}; 
+      bool isOver() override;  
+      void end() override{return;};
+}; 
 
 class WaitForSSState : public Command<DummySystem> { 
 
@@ -187,9 +220,11 @@ class ResetFromGoal : public Command<Drivebase> {
 
 CommandInterface* Score();   
 CommandInterface* WaitForToggle(); 
-CommandInterface* DriveIntoElement(CommandInterface* driveComm);
-CommandInterface* DriveIntoGoal(CommandInterface* driveComm); 
-CommandInterface* DriveIntoGoal(CommandInterface* driveComm, int timeout);
+CommandInterface* DriveIntoElement(CommandInterface* driveComm); 
+CommandInterface* DriveIntoGoal(CommandInterface* driveComm, int timeout = 1200); 
+CommandInterface* DriveIntoMatchloader(CommandInterface* driveComm);
+
+CommandInterface* Snip(CommandInterface* driveComm, double minVelocity = 500);
 
 CommandInterface* SnapHeading();  
 CommandInterface* ResetFromGoal(Setpoint goal); 
@@ -197,7 +232,6 @@ CommandInterface* ResetFromGoal(Setpoint goal);
 CommandInterface* Clench(); 
 
 vector<CommandInterface*> RoutineWrap(vector<CommandInterface*> content); 
-
 
 
 #endif

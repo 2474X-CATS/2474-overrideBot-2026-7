@@ -37,7 +37,7 @@ void Toggle::refreshData(){
     if (RobotState::getStateOf("toggle") || (get<bool>("auto_spin_enabled") && get<bool>("must_flip"))){  
       set<double>("speed", 12); 
       if (!RobotState::getStateOf("toggle")){ 
-         set<double>("speed", 9.5);
+         set<double>("speed", 9);
       }
     } else {
       set<double>("speed", 0); 

@@ -6,8 +6,6 @@ Drivebase* Drivebase::globalPtr = nullptr;
 const double Drivebase::MAX_RPM = 450; 
 const double Drivebase::WHEEL_RADIUS_MM = 2.75 / 2 * 25.4;
 
-const double Drivebase::DRIVE_SENSITIVITY = 1;
-const double Drivebase::TURN_SENSITIVITY = 1;
 
 const double Drivebase::TRACK_WIDTH_MM = ROBOT_WIDTH_MM - (2 * 2 * 25.4); 
 
@@ -54,7 +52,7 @@ rightMotors(rightFront, rightBack, rightMid)
 void Drivebase::init(){ 
   leftMotors.setStopping(vex::brakeType::brake);  
   rightMotors.setStopping(vex::brakeType::brake); 
-  accelLimiter = new SRLimiter(72);
+  accelLimiter = new SRLimiter(48);
   alphaLimiter = new SRLimiter(72); 
 }
 
@@ -62,8 +60,15 @@ Drivebase& Drivebase::getObject(){
     return *globalPtr;
 }
 
-void Drivebase::periodic(){
-  arcadeDrive(RobotState::getAxisState(AxisType::M_LEFT_VERTICAL), RobotState::getAxisState(AxisType::M_RIGHT_HORIZONTAL));  
+void Drivebase::periodic(){ 
+  if (RobotState::getStateOf("multistack")){ 
+    DRIVE_SENSITIVITY = 0.5; 
+    TURN_SENSITIVITY = 0.5; 
+  } else { 
+    DRIVE_SENSITIVITY = 1; 
+    TURN_SENSITIVITY = 1; 
+  }
+  arcadeDrive(RobotState::getAxisState(AxisType::M_LEFT_VERTICAL), RobotState::getAxisState(AxisType::M_RIGHT_HORIZONTAL));    
 }
 
 void Drivebase::updateTelemetry(){   
@@ -93,17 +98,19 @@ void Drivebase::arcadeDrive(double speed, double rotation){
     speed *= DRIVE_SENSITIVITY / 100 * 12.0; 
     rotation *= TURN_SENSITIVITY / 100 * 12.0;
     
-    accelLimiter->limit(speed); 
-    alphaLimiter->limit(rotation); 
+    if (RobotState::getStateOf("multistack")){ 
+      accelLimiter->limit(speed); 
+      alphaLimiter->limit(rotation); 
+    }
 
     manualDrive(speed, rotation);
 }
 
 ///-------------------------------------------------------------------------------------- 
 
-const double DriveForward::PID_CONSTANTS_KP = 12.0/(TILE_SIZE_MM*1.4);//12.0/(TILE_SIZE_MM * (1 - 0.22));//(TILE_SIZE_MM * 1.415); //0.001;//75;
-const double DriveForward::PID_CONSTANTS_KI = 0.000;
-const double DriveForward::PID_CONSTANTS_KD = 0.000; //0.00198375;//0.00425;
+const double DriveForward::PID_CONSTANTS_KP = 12.0/(TILE_SIZE_MM*0.6);//12.0/(TILE_SIZE_MM * (1 - 0.22));//(TILE_SIZE_MM * 1.415); //0.001;//75;
+const double DriveForward::PID_CONSTANTS_KI = 2.15;
+const double DriveForward::PID_CONSTANTS_KD = 6.1 / 1000.0; //0.00198375;//0.00425;
 
 const double DriveForward::STRAIGHTEN_PID_KP = 0.2;//0.05;//0.033
 const double DriveForward::STRAIGHTEN_PID_KI = 0;
@@ -119,16 +126,17 @@ void DriveForward::start(){
     pidConstants.P = PID_CONSTANTS_KP;
     pidConstants.I = PID_CONSTANTS_KI;
     pidConstants.D = PID_CONSTANTS_KD;
-    pidConstants.minimumOutput = 2.15;
-    pidConstants.maximumOutput = 12;
-    pidConstants.errorTolerance = 5;
+    //pidConstants.minimumOutput = 2.15; 
+    pidConstants.iLimit = 1;
+    pidConstants.maximumOutput = 12 - TurnToHeading::PID_CONSTANTS_KI;
+    pidConstants.errorTolerance = 3;
     
     PIDConstants straightenConstants;
     straightenConstants.P = TurnToHeading::PID_CONSTANTS_KP;//STRAIGHTEN_PID_KP; 
-    straightenConstants.I = TurnToHeading::PID_CONSTANTS_KI;//STRAIGHTEN_PID_KI; 
+    straightenConstants.I = TurnToHeading::PID_CONSTANTS_KI / 5;//STRAIGHTEN_PID_KI; 
     straightenConstants.D = TurnToHeading::PID_CONSTANTS_KD;//STRAIGHTEN_PID_KD; 
-    straightenConstants.iLimit = 2.35 * 2; 
-    straightenConstants.maximumOutput = 9.65;
+    straightenConstants.iLimit = 5;//2.35 * 2; 
+    straightenConstants.maximumOutput = 12;
 
     controller = new pidcontroller(pidConstants, fabs(distance));   
     straightener = new pidcontroller(straightenConstants, 0); 
@@ -141,8 +149,8 @@ void DriveForward::start(){
 void DriveForward::periodic(){   
     double distTraveled = getDistTraveled();  
 
-    //Telemetry::inst.placeValueAt<double>(fabs(distance), "graph", "zero");
-    //Telemetry::inst.placeValueAt<double>(distTraveled, "graph", "error"); 
+    Telemetry::inst.placeValueAt<double>(fabs(distance), "graph_data", "setpoint");
+    Telemetry::inst.placeValueAt<double>(distTraveled, "graph_data", "error"); 
 
     double speed = controller->calculate(distTraveled, Brain.Timer.time()) * copysign(1, distance); 
     double turnCorrection = straightener->calculate(angleDifference(getAnchorAngle(), Telemetry::inst.getValueAt<double>("odometry", "heading_deg")), Brain.Timer.time());
@@ -172,7 +180,7 @@ void DriveForward::setDistance(double dist){
 
 const double TurnToHeading::PID_CONSTANTS_KP = 12.0/75;//12.0/75;
 const double TurnToHeading::PID_CONSTANTS_KI = 2.5;//0.5; //0.01;//0.110;
-const double TurnToHeading::PID_CONSTANTS_KD = 0.0275;//0.00875;//0.01;
+const double TurnToHeading::PID_CONSTANTS_KD = 0.0225;//0.00875;//0.01;
 
 void TurnToHeading::start(){ 
    PIDConstants pidConstants;
@@ -180,10 +188,11 @@ void TurnToHeading::start(){
    pidConstants.P = PID_CONSTANTS_KP; 
    pidConstants.I = PID_CONSTANTS_KI; 
    pidConstants.D = PID_CONSTANTS_KD; 
-   pidConstants.maximumOutput = 9.5;
-   pidConstants.minimumOutput = 0;
+   pidConstants.maximumOutput = 12;
+   //pidConstants.minimumOutput = 0;
    pidConstants.iLimit = 1;
-   pidConstants.errorTolerance = 0.25;
+   pidConstants.errorTolerance = 0.5; 
+
 
    controller = new pidcontroller(pidConstants, 0); 
    controller->setLastTimestamp(Brain.Timer.time());   
@@ -287,8 +296,9 @@ void CurveInto::start(){
    consts.P = DriveForward::PID_CONSTANTS_KP;
    consts.I = DriveForward::PID_CONSTANTS_KI;
    consts.D = DriveForward::PID_CONSTANTS_KD;
-   consts.errorTolerance = 0.5;
-   consts.minimumOutput = 4;
+   consts.errorTolerance = 3; 
+   consts.iLimit = 1;
+   //consts.minimumOutput = 4;
    
    startX = Telemetry::inst.getValueAt<double>("odometry", "x_position_mm"); 
    startY = Telemetry::inst.getValueAt<double>("odometry", "y_position_mm"); 
@@ -299,20 +309,23 @@ void CurveInto::start(){
  
    double thetaTrans = toRadians(angleDifference(targetTheta, currentAngle)); 
 
-   radius = targetDist / (2 * sin(thetaTrans / 2.0));
+   radius = targetDist / (2 * sin(thetaTrans)); 
 
-   consts.maximumOutput = 12 / ((fabs(radius) + Drivebase::TRACK_WIDTH_MM/2.0) / (Drivebase::TRACK_WIDTH_MM/2.0)); 
+   consts.maximumOutput = 12 - fabs(getTurnVelocity(12)); 
    
+   //Brain.Screen.print("Radius = %.2f", radius/*12 / ((fabs(radius) + Drivebase::TRACK_WIDTH_MM/2.0) / (Drivebase::TRACK_WIDTH_MM/2.0))*/); 
+   //Brain.Screen.newLine(); 
+
    controller = new pidcontroller(consts, targetDist); 
    controller->setLastTimestamp(Brain.Timer.time());
 } 
 
 void CurveInto::periodic(){
    double distTraveled = hypot(Telemetry::inst.getValueAt<double>("odometry", "y_position_mm") - startY, Telemetry::inst.getValueAt<double>("odometry", "x_position_mm") - startX); 
-   double feedback = controller->calculate(distTraveled, Brain.Timer.time()); 
-   double leftOutput = feedback * ((radius - Drivebase::TRACK_WIDTH_MM/2.0) / (Drivebase::TRACK_WIDTH_MM/2.0)); 
-   double rightOutput = feedback * ((radius + Drivebase::TRACK_WIDTH_MM/2.0) / (Drivebase::TRACK_WIDTH_MM/2.0)); 
-   drivebaseRef.tankDrive(leftOutput, rightOutput);
+   double linOutput = controller->calculate(distTraveled, Brain.Timer.time());  
+   double angOutput = getTurnVelocity(linOutput);
+   drivebaseRef.tankDrive(linOutput + angOutput, linOutput - angOutput); 
+   //drivebaseRef.tankDrive(leftOutput, rightOutput);
 }
  
 bool CurveInto::isOver(){ 
@@ -323,6 +336,9 @@ void CurveInto::end(){
    drivebaseRef.tankDrive(0,0);
 }
 
+double CurveInto::getTurnVelocity(double driveVelo){ 
+   return (Drivebase::TRACK_WIDTH_MM / (2 * radius)) * driveVelo;
+}
 //----------------------------------------------------------------------------------------- 
 
 void DriveToSetpoint::calibrateSetpoints_euc(double currentX, double currentY){ 
@@ -423,17 +439,18 @@ void MoveToPoint::start(){
     PIDConstants driveConsts; 
 
     turnConsts.P = TurnToHeading::PID_CONSTANTS_KP;
-    turnConsts.I = TurnToHeading::PID_CONSTANTS_KI;
+    turnConsts.I = 0;//TurnToHeading::PID_CONSTANTS_KI * 0.1;
     turnConsts.D = TurnToHeading::PID_CONSTANTS_KD; 
-    turnConsts.maximumOutput = 9.5; 
-    turnConsts.iLimit = 1;
+    turnConsts.errorTolerance = 1; 
+    turnConsts.iLimit = 10;
 
     driveConsts.P = DriveForward::PID_CONSTANTS_KP;
     driveConsts.I = DriveForward::PID_CONSTANTS_KI;
     driveConsts.D = DriveForward::PID_CONSTANTS_KD;  
-    driveConsts.maximumOutput = 12; 
-    driveConsts.minimumOutput = 1.1;
-    driveConsts.errorTolerance = 5;
+    driveConsts.maximumOutput = 12;
+    driveConsts.iLimit = 1;
+    //driveConsts.minimumOutput = 1.1;
+    driveConsts.errorTolerance = 3;
     
     linController = new pidcontroller(driveConsts, 0); 
     angController = new pidcontroller(turnConsts, 0); 
@@ -454,11 +471,13 @@ void MoveToPoint::start(){
 void MoveToPoint::periodic(){ 
     double distError = getLinError();
     double thetaError = getAngError();
-
-    double angOutput = angController->calculate(thetaError, Brain.Timer.time());
-    double linOutput = -linController->calculate(distError, Brain.Timer.time());
+    
+    double angOutput, linOutput;
+   
+    angOutput = angController->calculate(thetaError, Brain.Timer.time());
+    linOutput = -linController->calculate(distError, Brain.Timer.time());
   
-    double discount = 1 - std::min<double>(fabs(thetaError) / 30, 1); 
+    double discount = 1 - std::min<double>(fabs(thetaError) / 30.0, 1); 
 
     linOutput *= discount;
 

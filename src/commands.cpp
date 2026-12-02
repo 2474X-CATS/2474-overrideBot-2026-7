@@ -1,17 +1,11 @@
 #include "commands.h" 
 
-void ModifyRobotState::start(){ 
-    return;
-} 
 
 void ModifyRobotState::periodic(){ 
     Telemetry::inst.placeValueAt<bool>(entryVal, modDirectory, modName); 
     ran = true;
 } 
 
-void ModifyRobotState::end(){ 
-    return;
-} 
 
 bool ModifyRobotState::isOver(){ 
     return ran;
@@ -19,20 +13,15 @@ bool ModifyRobotState::isOver(){
 
 //-------------------------------------------------------------------------- 
 
-void WaitUntil::start(){ 
-    return;
-}
-
-void WaitUntil::periodic(){ 
-    return;
-}
-
-void WaitUntil::end(){ 
-    return;
-} 
-
 bool WaitUntil::isOver(){ 
     return Telemetry::inst.getValueAt<bool>(directory, name) == desiredBool; 
+}  
+
+//-------------------------------------------------------------------------- 
+
+bool WaitUntilValue::isOver(){
+    double currentVal = Telemetry::inst.getValueAt<double>(directory, name); 
+    return ((currentVal - comparisonValue) * transform) > 0;
 }
 
 //--------------------------------------------------------------------------
@@ -41,16 +30,8 @@ void WaitFor::start(){
     startingTimestamp = Brain.Timer.time(); 
 } 
 
-void WaitFor::periodic(){ 
-    return; 
-}
-
 bool WaitFor::isOver(){ 
     return Brain.Timer.time() - startingTimestamp > duration;
-} 
-
-void WaitFor::end(){ 
-    return; 
 } 
 
 //-------------------------------------------------------------------------------------- 
@@ -135,8 +116,7 @@ CommandInterface* Score(){
                   ModifyRobotState::getCommand("ss_manager", "macro_requested", true), 
                   WaitUntil::getCommand("ss_manager", "task_completed", true)  
                  } 
-                ),
-                //WaitForSSState::getCommand(SuperStructurePosition::MATCHLOADING)
+                )
               }
            );
 }   
@@ -150,25 +130,26 @@ CommandInterface* WaitForToggle(){
 } 
 
 CommandInterface* DriveIntoElement(CommandInterface* driveComm){ 
+    
     return SequentialCommandGroup::makeGroup( 
         { 
            ModifyRobotState::getCommand("claw", "auto_clamp_enabled", true),
            RaceCommandGroup::makeGroup( 
             { 
              driveComm, 
-             WaitForSSState::getCommand(SuperStructurePosition::PRIMED)
+             WaitForSSState::getCommand(SuperStructurePosition::PRIMED)  
             }
            ),
            ModifyRobotState::getCommand("claw", "auto_clamp_enabled", false), 
            ModifyRobotState::getCommand("claw", "clamped", true)
         }
-    );
+    ); 
+    
 } 
 
 CommandInterface* DriveIntoGoal(CommandInterface* driveComm, int timeout){ 
     return SequentialCommandGroup::makeGroup( 
-        { 
-            //WaitUntil::getCommand("odometry", "obstructed", false),  
+        {  
             RaceCommandGroup::makeGroup( 
             { 
               driveComm, 
@@ -182,11 +163,41 @@ CommandInterface* DriveIntoGoal(CommandInterface* driveComm, int timeout){
             )
         }
     ); 
-} 
+}  
 
-CommandInterface* DriveIntoGoal(CommandInterface* driveComm){ 
-    return DriveIntoGoal(driveComm, 1200);
+CommandInterface* DriveIntoMatchloader(CommandInterface* driveComm){ 
+    return SequentialCommandGroup::makeGroup( 
+        {
+           RaceCommandGroup::makeGroup( 
+            {
+               driveComm,
+               ParallelCommandGroup::makeGroup( 
+                {  
+                   WaitUntil::getCommand("claw", "in_possession", true)
+                }
+               )
+            }
+           ),  
+           ManualDrive::driveArcade(25, 0, 100), 
+           Clench()
+        }
+    );
 }
+
+CommandInterface* Snip(CommandInterface* driveComm, double minVelocity){ 
+  return RaceCommandGroup::makeGroup( 
+    { 
+        driveComm, 
+        SequentialCommandGroup::makeGroup( 
+            {
+                WaitFor::getCommand(1000),
+                WaitUntilValue::isLessThan("odometry", "velocity_ms", minVelocity)
+            }
+        )
+    }
+  );
+}
+
 
 CommandInterface* SnapHeading(){ 
     return SequentialCommandGroup::makeGroup( 
@@ -207,7 +218,7 @@ CommandInterface* Clench(){
 
 vector<CommandInterface*> RoutineWrap(vector<CommandInterface*> content){  
   content.insert( 
-     content.begin(),   
+     content.begin(),
      WaitUntil::getCommand("odometry", "opened", true)
   );
   return { 

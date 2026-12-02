@@ -33,8 +33,8 @@ class Drivebase : public Subsystem {
     private:
       static Drivebase* globalPtr;  
  
-      static const double TURN_SENSITIVITY; 
-      static const double DRIVE_SENSITIVITY;  
+      double TURN_SENSITIVITY = 1; 
+      double DRIVE_SENSITIVITY = 1;  
 
       SRLimiter* accelLimiter = nullptr;
       SRLimiter* alphaLimiter = nullptr;
@@ -108,8 +108,11 @@ class CurveInto : public Command<Drivebase> {
       double startY; 
 
       double targetX;
-      double targetY;
-      double radius;
+      double targetY;  
+      
+      double radius; 
+
+      double getTurnVelocity(double driveVelo); 
        
       //double distTraveled = 0; 
 

@@ -166,8 +166,9 @@ void Odometry::init(){
    gyro.calibrate();
    while (gyro.isCalibrating()){ 
     vex::this_thread::yield();
-   }    
-   lastFwdPos = 0; 
+   }
+   vex::wait(30, vex::timeUnits::msec);
+   lastFwdPos = 0;
    lastStrafePos = 0;
 } 
 
@@ -198,7 +199,7 @@ double Odometry::getStrafeTrans(){
   double currentPos = angRot.position(vex::rotationUnits::rev);
   double trans = (currentPos - lastStrafePos) * 2 * M_PI * INERTIAL_WHEEL_RADIUS;  
   lastStrafePos = currentPos;
-  return 0;//trans;
+  return trans;
 }
 
 double Odometry::getForwardTrans(){  
@@ -263,19 +264,17 @@ void Odometry::refreshData(){
 
       generateReckoningTranslations(xTrans, yTrans, delta);
        
-      if (stillStamp == -1 || fabs(get<double>("velocity_ms")) > 5){ 
+      if (stillStamp == -1 || fabs(get<double>("velocity_ms")) > 150){ 
         stillStamp = Brain.Timer.time();
       } 
       
-      set<bool>("cemented", Brain.Timer.time() - stillStamp >= 100);  
+      set<bool>("cemented",  fabs(get<double>("velocity_ms")) < 150/*Brain.Timer.time() - stillStamp >= 20*/);  
 
       xCenterOfRot += xTrans;
       yCenterOfRot += yTrans;
 
       if (get<bool>("dr_reset_triggered")){
         laserCalibrate(xCenterOfRot, yCenterOfRot); 
-        //Brain.Screen.print("(%.2f, %.2f)", xCenterOfRot, yCenterOfRot); 
-        //Brain.Screen.newLine();
         set<bool>("dr_reset_triggered", false); 
       }
 
@@ -321,17 +320,17 @@ void Odometry::laserCalibrate(double& resX, double& resY){
   }
 
   if (get<bool>("factor_left")){ 
-     findTranslations(xAccum, yAccum, xCount, yCount, leftDist, 90, 2.136526 * 25.4, 0); 
+     findTranslations(xAccum, yAccum, xCount, yCount, leftDist, 90, (ROBOT_WIDTH_MM/2.0) - (2.136526 * 25.4), 0); 
      set<bool>("factor_left", false);
   }
 
   if (get<bool>("factor_right")){ 
-     findTranslations(xAccum, yAccum, xCount, yCount, rightDist, 270, 2.136526 * 25.4, 0); 
+     findTranslations(xAccum, yAccum, xCount, yCount, rightDist, 270, (ROBOT_WIDTH_MM/2.0) - (2.136526 * 25.4), 0); 
      set<bool>("factor_right", false); 
   }   
 
   if (get<bool>("factor_back")){
-     findTranslations(xAccum, yAccum, xCount, yCount, backDist, 180, 5.0625 * 25.4, 0);  
+     findTranslations(xAccum, yAccum, xCount, yCount, backDist, 180, (ROBOT_LENGTH_MM/2.0) - ((5.0625 + 1.5) * 25.4), 0);  
      set<bool>("factor_back", false); 
   }
   
