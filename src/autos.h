@@ -61,11 +61,11 @@ vector<CommandInterface*> elim_wall_run_right();
 
 vector<CommandInterface*> toggle_left(); 
 
-vector<CommandInterface*> toggle_right();  
+vector<CommandInterface*> toggle_right();   
 
-//-------------------------------------------------------------------------------  
+//------------------------------------------------------------------------------
 
-vector<CommandInterface*> auto_skills(); 
+vector<CommandInterface*> vex_auto_skills(); 
 
 //-------------------------------------------------------------------------------
 
@@ -77,6 +77,7 @@ vector<CommandInterface*> fill_er_up_right();
 
 vector<CommandInterface*> fill_er_up_left(); 
 
-vector<CommandInterface*> recf_auto_skills(); 
+vector<CommandInterface*> recf_auto_skills();  
+
 
 #endif

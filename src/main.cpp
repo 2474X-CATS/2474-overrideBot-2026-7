@@ -62,36 +62,36 @@ void startCommandMatch()
   robot.runTelemetryThread();
 }
 
-void startSkills(vector<CommandInterface*> auton){ 
+void startSkills(){ 
    RobotState::manuallyModifyState("is_team_color_blue", false); 
    RobotState::manuallyModifyState("starting_left", true);
-   robot.setAutonomousCommand(auton);
+   robot.setAutonomousCommand(RobotState::getStateOf("field_type_is_vex") ? vex_auto_skills() : recf_auto_skills());
    scheduleCallbacks(); 
    drawLogo(false);
    runTelemetry();
 }
 
 int runGraphics(){   
-
+  /*
   DataSupplier error; 
   error.directory = "graph_data"; 
-  error.name = "error"; 
-  error.label = "err"; 
+  error.name = "error";
+  error.label = "err";
 
-  DataSupplier setpoint; 
+  DataSupplier setpoint;
   setpoint.directory = "graph_data"; 
-  setpoint.name = "setpoint"; 
-  setpoint.label = "goal"; 
+  setpoint.name = "setpoint";
+  setpoint.label = "goal";
 
-  Graph g = Graph(  
+  Graph g = Graph(
     "Tuning Graph",
     { 
       error, setpoint
     }
-  ); 
-  
+  );
+  */
 
-  //Dashboard d = Dashboard(); 
+  Dashboard d = Dashboard(); 
   Sprite::frameLoop(); 
   return 0; 
 }
@@ -100,39 +100,51 @@ int runGraphics(){
 
 
 int main()
-{
+{ 
+  
   Telemetry::inst.registerSubtable( 
-    "graph_data", 
+    "graph_data",
     { 
       (EntrySet){"error", EntryType::DOUBLE}, 
       (EntrySet){"setpoint", EntryType::DOUBLE}
     }
-  ); 
+  );
 
-  vexcodeInit(); 
+  vexcodeInit();
   
   //--------------------SUBSYSTEM CREATION----------------- 
   
-  Odometry odom = Odometry();
+  Odometry odom = Odometry(); 
   Drivebase drive = Drivebase();
   SuperSystem ss = SuperSystem();
   Claw claw = Claw();
   Elevator elevator = Elevator();
   Toggle toggle = Toggle();
   Blocker blocker = Blocker(); 
+  
+  robot.initialize(); 
 
   //------------------------------------------------------- 
   
-  robot.initialize();
-  
+  thread g = thread(runGraphics); 
+  //testDrive();
   //-------------------RUN PROTOCOLS HERE------------------- 
-
   
-  testDrive(); 
-  
-
+  testAuto(   
+    /*
+    RoutineWrap( 
+      { 
+        DriveForward::getCommand(TILE_SIZE_MM), 
+        DriveForward::getCommand(-TILE_SIZE_MM), 
+        DriveForward::getCommand(TILE_SIZE_MM),
+      }
+    ) 
+      */
+    recf_auto_skills() 
+  );  
   
   
   
  
+
 } 

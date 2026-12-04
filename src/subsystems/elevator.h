@@ -100,7 +100,8 @@ class RunElevator : public Command<Elevator> {
 
 
 class FrontRunElevatorSetpoint : public Command<DummySystem>{  
-   private:  
+   private:   
+   
      static const double STACK_HEIGHT; //Height of half a pin
      
      int stacks;   

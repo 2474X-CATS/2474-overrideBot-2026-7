@@ -53,7 +53,8 @@ class Odometry : public DataStream {
 
        void calibratePerspective();
 
-       bool initialized = false;
+       bool initialized = false; 
+       bool distCapped = false;
 
        static const double INERTIAL_WHEEL_RADIUS;   
        static const double ANG_ROT_DIST_FROM_CENTER;

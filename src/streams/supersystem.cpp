@@ -23,7 +23,7 @@ void SuperSystem::init(){
 void SuperSystem::refreshData(){
 
     bool inPossession = Telemetry::inst.getValueAt<bool>("claw", "in_possession"); 
-
+    
     switch (get<int>("position")){
         case MATCHLOADING:
             if (Telemetry::inst.getValueAt<bool>("claw", "clamped")){

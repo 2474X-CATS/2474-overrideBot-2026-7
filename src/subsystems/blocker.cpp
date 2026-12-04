@@ -2,7 +2,7 @@
 
 Blocker::Blocker():  
 Subsystem( 
-   "blocker", 
+   "blocker",
    { 
     (EntrySet){"is_on", EntryType::BOOL}
    }
@@ -13,7 +13,6 @@ piston(vex::pneumatics(Brain.ThreeWirePort.B))
 }
 
 void Blocker::init(){ 
-   //piston.close();  
    return;
 } 
 

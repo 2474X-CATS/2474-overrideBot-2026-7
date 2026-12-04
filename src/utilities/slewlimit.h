@@ -6,7 +6,7 @@ class SRLimiter {
     private: 
       double previousOutput = 0;  
       int lastTimestamp = 0;  
-      double maxJ; 
+      double maxJ;
 
     public: 
       SRLimiter(double maxJolt): 

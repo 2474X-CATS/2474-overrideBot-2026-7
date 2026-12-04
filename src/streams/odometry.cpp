@@ -144,7 +144,8 @@ Odometry::Odometry():
            (EntrySet){"factor_front", EntryType::BOOL}, 
            (EntrySet){"factor_back", EntryType::BOOL},
            (EntrySet){"opened", EntryType::BOOL},
-           (EntrySet){"cemented", EntryType::BOOL}
+           (EntrySet){"cemented", EntryType::BOOL}, 
+           (EntrySet){"tipsy", EntryType::BOOL}
        }
     ),
     gyro(vex::inertial(vex::PORT14)), 
@@ -153,7 +154,7 @@ Odometry::Odometry():
     frontDist(vex::distance(vex::PORT5)),
     leftDist(vex::distance(vex::PORT13)),
     rightDist(vex::distance(vex::PORT4)), 
-    backDist(vex::distance(vex::PORT12))
+    backDist(vex::distance(vex::PORT21))
     { 
        set<bool>("oriented_c", true); 
     }; 
@@ -268,7 +269,7 @@ void Odometry::refreshData(){
         stillStamp = Brain.Timer.time();
       } 
       
-      set<bool>("cemented",  fabs(get<double>("velocity_ms")) < 150/*Brain.Timer.time() - stillStamp >= 20*/);  
+      set<bool>("cemented", fabs(get<double>("velocity_ms")) < 150 && get<bool>("obstructed"));  
 
       xCenterOfRot += xTrans;
       yCenterOfRot += yTrans;
@@ -283,8 +284,8 @@ void Odometry::refreshData(){
       set<double>("x_position_mm", xCenterOfRot - (cos(headingRads) * OFFSET_COR_Y + sin(headingRads) * OFFSET_COR_X));
       set<double>("y_position_mm", yCenterOfRot - (cos(headingRads) * OFFSET_COR_X + sin(headingRads) * OFFSET_COR_Y));
        
-      set<double>("tip_x_position_mm", get<double>("x_position_mm") + cos(headingRads) * (ROBOT_LENGTH_MM/2)); 
-      set<double>("tip_y_position_mm", get<double>("y_position_mm") + sin(headingRads) * (ROBOT_LENGTH_MM/2));  
+      set<double>("tip_x_position_mm", get<double>("x_position_mm") + cos(headingRads) * (ROBOT_LENGTH_MM/2.0)); 
+      set<double>("tip_y_position_mm", get<double>("y_position_mm") + sin(headingRads) * (ROBOT_LENGTH_MM/2.0));  
 
       if (get<bool>("ang_reset_triggered")){ 
        snapHeading();
@@ -330,7 +331,7 @@ void Odometry::laserCalibrate(double& resX, double& resY){
   }   
 
   if (get<bool>("factor_back")){
-     findTranslations(xAccum, yAccum, xCount, yCount, backDist, 180, (ROBOT_LENGTH_MM/2.0) - ((5.0625 + 1.5) * 25.4), 0);  
+     findTranslations(xAccum, yAccum, xCount, yCount, backDist, 180, (ROBOT_LENGTH_MM/2.0) - ((5.0625 + 3) * 25.4), 0);  
      set<bool>("factor_back", false); 
   }
   
@@ -360,16 +361,62 @@ void Odometry::snapHeading(){
 }
 
 double Odometry::getApplicableWallHeading(double currentHeading){ 
-  double res; 
-  if (currentHeading > 45 && currentHeading < 135){
-    res = 90;
-  } else if (currentHeading > 135 && currentHeading < 225){ 
-    res = 180;
-  } else if (currentHeading > 225 && currentHeading < 315){ 
-    res = 90;
-  } else { 
-    res = 180;
-  }  
+  double res = 0;   
+
+  if (distCapped){ 
+     double coords[2] = {get<double>("x_position_mm"), get<double>("y_position_mm")};   
+     double headingRads = toRadians(currentHeading);
+  
+
+     double anchors[4][2] = { 
+     {TILE_SIZE_MM * 3, TILE_SIZE_MM * 6},  //top
+     {TILE_SIZE_MM * 6, TILE_SIZE_MM * 3},  //right
+     {0, TILE_SIZE_MM * 3},  //left
+     {TILE_SIZE_MM * 3, 0} //bottom
+     }; 
+   
+     double minDist = -1;  
+     int wall = -1;
+     double projectedPoint[2] = {0,0};
+     for (int i = 0; i < 4; i ++){  
+       double distFromCoords = hypot(anchors[i][0] - coords[0], anchors[i][1] - coords[1]);
+       projectedPoint[0] = coords[0] + cos(headingRads) * distFromCoords;
+       projectedPoint[1] = coords[1] + sin(headingRads) * distFromCoords; 
+       double midDist = hypot(anchors[i][0] - projectedPoint[0], anchors[i][1] - projectedPoint[1]);
+       if (minDist == -1 || midDist < minDist){ 
+        minDist = midDist; 
+        wall = i;
+       }
+     } 
+
+    switch (wall){ 
+      case 0: 
+        res = 90;  
+        break;
+      case 1:  
+        res = 180; 
+        break;
+      case 2:  
+        res = 180; 
+        break;
+      case 3: 
+        res = 90; 
+        break;
+    }
+  } else {  
+    distCapped = true;
+    if (currentHeading > 45 && currentHeading < 135){
+     res = 90;
+    } else if (currentHeading > 135 && currentHeading < 225){ 
+     res = 180;
+    } else if (currentHeading > 225 && currentHeading < 315){ 
+     res = 90;
+    } else { 
+     res = 180;
+    }
+  }
+
+  
   return res;
 }
 

@@ -178,7 +178,8 @@ CommandInterface* DriveIntoMatchloader(CommandInterface* driveComm){
                )
             }
            ),  
-           ManualDrive::driveArcade(25, 0, 100), 
+           //ManualDrive::driveArcade(25, 0, 50),  
+           WaitFor::getCommand(500),
            Clench()
         }
     );

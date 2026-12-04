@@ -18,7 +18,7 @@ Subsystem(
    } 
 ),
 clamp(vex::pneumatics(Brain.ThreeWirePort.A)),
-objectDetector(vex::distance(vex::PORT21))
+objectDetector(vex::distance(vex::PORT12))
 {
    globalPtr = this; 
 };

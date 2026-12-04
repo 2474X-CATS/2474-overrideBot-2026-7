@@ -107,10 +107,9 @@ void Drivebase::arcadeDrive(double speed, double rotation){
 }
 
 ///-------------------------------------------------------------------------------------- 
-
-const double DriveForward::PID_CONSTANTS_KP = 12.0/(TILE_SIZE_MM*0.6);//12.0/(TILE_SIZE_MM * (1 - 0.22));//(TILE_SIZE_MM * 1.415); //0.001;//75;
 const double DriveForward::PID_CONSTANTS_KI = 2.15;
-const double DriveForward::PID_CONSTANTS_KD = 6.1 / 1000.0; //0.00198375;//0.00425;
+const double DriveForward::PID_CONSTANTS_KP = (12.0 - DriveForward::PID_CONSTANTS_KI)/(TILE_SIZE_MM*0.525); //0.6
+const double DriveForward::PID_CONSTANTS_KD = 6.75 / 1000.0; //0.00198375;//0.00425;
 
 const double DriveForward::STRAIGHTEN_PID_KP = 0.2;//0.05;//0.033
 const double DriveForward::STRAIGHTEN_PID_KI = 0;
@@ -178,9 +177,9 @@ void DriveForward::setDistance(double dist){
 
 //------------------------------------------------------------- 
 
-const double TurnToHeading::PID_CONSTANTS_KP = 12.0/75;//12.0/75;
 const double TurnToHeading::PID_CONSTANTS_KI = 2.5;//0.5; //0.01;//0.110;
-const double TurnToHeading::PID_CONSTANTS_KD = 0.0225;//0.00875;//0.01;
+const double TurnToHeading::PID_CONSTANTS_KP = (12.0 - TurnToHeading::PID_CONSTANTS_KI)/75;//12.0/75;
+const double TurnToHeading::PID_CONSTANTS_KD = 0.01825;//0.00875;//0.01;
 
 void TurnToHeading::start(){ 
    PIDConstants pidConstants;
@@ -192,7 +191,6 @@ void TurnToHeading::start(){
    //pidConstants.minimumOutput = 0;
    pidConstants.iLimit = 1;
    pidConstants.errorTolerance = 0.5; 
-
 
    controller = new pidcontroller(pidConstants, 0); 
    controller->setLastTimestamp(Brain.Timer.time());   
@@ -439,7 +437,7 @@ void MoveToPoint::start(){
     PIDConstants driveConsts; 
 
     turnConsts.P = TurnToHeading::PID_CONSTANTS_KP;
-    turnConsts.I = 0;//TurnToHeading::PID_CONSTANTS_KI * 0.1;
+    turnConsts.I = TurnToHeading::PID_CONSTANTS_KI * 0.1;
     turnConsts.D = TurnToHeading::PID_CONSTANTS_KD; 
     turnConsts.errorTolerance = 1; 
     turnConsts.iLimit = 10;
@@ -477,7 +475,7 @@ void MoveToPoint::periodic(){
     angOutput = angController->calculate(thetaError, Brain.Timer.time());
     linOutput = -linController->calculate(distError, Brain.Timer.time());
   
-    double discount = 1 - std::min<double>(fabs(thetaError) / 30.0, 1); 
+    double discount = 1 - std::min<double>(fabs(thetaError) / 15.0, 1); 
 
     linOutput *= discount;
 
