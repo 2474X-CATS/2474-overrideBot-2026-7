@@ -29,12 +29,12 @@ class Elevator : public Subsystem {
        pidcontroller* controller = nullptr; 
 
        int raisingDirection = 0;
-       int scoreStamp = 0; 
+       int scoreStamp = 0;  
        
        bool poached = false; 
        double poachTimestamp = 0.0;
 
-       double currentSetpoint;
+       double currentSetpoint; 
        
        void updateDrivercontrol(); 
        void updateAuto();  
@@ -56,7 +56,8 @@ class Elevator : public Subsystem {
        void findNextSetpoint();
        void regulatePriming();
        
-       double getPosition();
+       double getPosition(); 
+       double getVelocity();
 
        void setSetpoint(double setpoint);   
 

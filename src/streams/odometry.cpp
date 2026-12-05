@@ -4,7 +4,7 @@
 const double Odometry::INERTIAL_WHEEL_RADIUS = 25.4; 
 const double Odometry::ANG_ROT_DIST_FROM_CENTER = 2.880412 * 25.4; //
 const double Odometry::GOAL_WIDTH = 6 * 25.4; 
-const double Odometry::MATCHLOAD_CLEARANCE_MM = 250;   
+const double Odometry::MATCHLOAD_CLEARANCE_MM = 225;   
 
 const double Odometry::OFFSET_COR_X = 0;
 const double Odometry::OFFSET_COR_Y = 0.25 * 25.4;
@@ -331,7 +331,7 @@ void Odometry::laserCalibrate(double& resX, double& resY){
   }   
 
   if (get<bool>("factor_back")){
-     findTranslations(xAccum, yAccum, xCount, yCount, backDist, 180, (ROBOT_LENGTH_MM/2.0) - ((5.0625 + 3) * 25.4), 0);  
+     findTranslations(xAccum, yAccum, xCount, yCount, backDist, 180, (ROBOT_LENGTH_MM/2.0) - ((5.0625 + 2.5) * 25.4), 0);  
      set<bool>("factor_back", false); 
   }
   

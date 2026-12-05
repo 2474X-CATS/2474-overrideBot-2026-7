@@ -62,7 +62,8 @@ void RobotState::updateRegular()
    } else if (getStateOf("k_multi")){
       manuallyModifyState("k_multi", false);  
       manuallyModifyState("multistack", !getStateOf("multistack")); 
-   }
+   } 
+
 
    manuallyModifyState("transmit_std", Controller1.ButtonDown.pressing() || Controller1.ButtonB.pressing());  
    

@@ -541,7 +541,7 @@ vector<CommandInterface*> fill_er_up_right(){
         Snip(AlignWithAxis::getCommand(TILE_SIZE_MM * 0.9, AlignmentAxis::VERT), 1250), 
         DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 4, TILE_SIZE_MM * 1, false, -75)),  
         Score(),  
-
+        
         ResetPose::getCommand({ResetFace::BACK, ResetFace::LEFT}), 
         AlignWithAxis::getCommand(TILE_SIZE_MM * 5.5, AlignmentAxis::HORI), 
         DriveIntoMatchloader(MoveToPoint::getCommand(TILE_SIZE_MM * 5.425, 0, false, -50)),
@@ -554,7 +554,7 @@ vector<CommandInterface*> fill_er_up_right(){
                 FrontRunElevatorSetpoint::getCommand(1)
               }
             ),  
-            DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 4, TILE_SIZE_MM * 0.925, false, -75))
+            DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 4, TILE_SIZE_MM * 0.95, false, -75))
           }
         ), 
         Score(),  
@@ -571,7 +571,7 @@ vector<CommandInterface*> fill_er_up_right(){
                 FrontRunElevatorSetpoint::getCommand(2)
               }
             ), 
-            DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 4, TILE_SIZE_MM * 0.925, false, -75))
+            DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 4, TILE_SIZE_MM * 0.95, false, -75))
           }
         ),  
         Score(), 
@@ -585,15 +585,31 @@ vector<CommandInterface*> fill_er_up_right(){
           { 
             SequentialCommandGroup::makeGroup( 
               { 
-                WaitFor::getCommand(250), 
-                FrontRunElevatorSetpoint::getCommand(3.75)
+                //WaitFor::getCommand(250), 
+                FrontRunElevatorSetpoint::getCommand(4)
               }
             ), 
-            DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 4, TILE_SIZE_MM * 0.925, false, -75))
+            DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 4, TILE_SIZE_MM * 0.95, false, -75))
+          }
+        ),
+        Score(), 
+        
+        ResetPose::getCommand({ResetFace::BACK, ResetFace::LEFT}),  
+        AlignWithAxis::getCommand(TILE_SIZE_MM * 5.5, AlignmentAxis::HORI),
+        DriveIntoMatchloader(MoveToPoint::getCommand(TILE_SIZE_MM * 5.425, 0, false, -50)),
+        Snip(AlignWithAxis::getCommand(TILE_SIZE_MM * 0.9, AlignmentAxis::VERT), 750),   
+        ParallelCommandGroup::makeGroup( 
+          { 
+            SequentialCommandGroup::makeGroup( 
+              { 
+                //WaitFor::getCommand(250), 
+                FrontRunElevatorSetpoint::getCommand(5.2)
+              }
+            ), 
+            DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 4, TILE_SIZE_MM * 0.95, false, -25))
           }
         ),
         Score(),
-        
       }
     ); 
 }
@@ -604,13 +620,13 @@ vector<CommandInterface*> fill_er_up_left(){
       { 
         ResetPose::getCommand({ResetFace::LEFT, ResetFace::BACK}),  
         FrontRunElevatorSetpoint::getCommand(0), 
-        Snip(AlignWithAxis::getCommand(TILE_SIZE_MM * 0.9, AlignmentAxis::VERT), 1250), 
+        Snip(AlignWithAxis::getCommand(TILE_SIZE_MM, AlignmentAxis::VERT), 1250), 
         DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 2, TILE_SIZE_MM * 1, false, -75)),  
         Score(),  
 
         ResetPose::getCommand({ResetFace::BACK, ResetFace::RIGHT}), 
         AlignWithAxis::getCommand(TILE_SIZE_MM * 0.5, AlignmentAxis::HORI), 
-        DriveIntoMatchloader(MoveToPoint::getCommand(TILE_SIZE_MM * 0.5, 0, false, -50)),
+        DriveIntoMatchloader(MoveToPoint::getCommand(TILE_SIZE_MM * 0.5075, 0, false, -50)),
         Snip(AlignWithAxis::getCommand(TILE_SIZE_MM * 0.9, AlignmentAxis::VERT), 750),     
         ParallelCommandGroup::makeGroup( 
           { 
@@ -620,14 +636,14 @@ vector<CommandInterface*> fill_er_up_left(){
                 FrontRunElevatorSetpoint::getCommand(1)
               }
             ),  
-            DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 2, TILE_SIZE_MM * 0.925, false, -75))
+            DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 2, TILE_SIZE_MM * 0.975, false, -75))
           }
         ), 
         Score(),  
 
         ResetPose::getCommand({ResetFace::BACK, ResetFace::RIGHT}), 
         AlignWithAxis::getCommand(TILE_SIZE_MM * 0.5, AlignmentAxis::HORI), 
-        DriveIntoMatchloader(MoveToPoint::getCommand(TILE_SIZE_MM * 0.5, 0, false, -50)),
+        DriveIntoMatchloader(MoveToPoint::getCommand(TILE_SIZE_MM * 0.5075, 0, false, -50)),
         Snip(AlignWithAxis::getCommand(TILE_SIZE_MM * 0.9, AlignmentAxis::VERT), 750),   
         ParallelCommandGroup::makeGroup( 
           { 
@@ -637,7 +653,7 @@ vector<CommandInterface*> fill_er_up_left(){
                 FrontRunElevatorSetpoint::getCommand(2)
               }
             ), 
-            DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 2, TILE_SIZE_MM * 0.925, false, -75))
+            DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 2, TILE_SIZE_MM * 0.975, false, -75))
           }
         ),  
         Score(), 
@@ -645,7 +661,7 @@ vector<CommandInterface*> fill_er_up_left(){
 
         ResetPose::getCommand({ResetFace::BACK, ResetFace::RIGHT}),  
         AlignWithAxis::getCommand(TILE_SIZE_MM * 0.5, AlignmentAxis::HORI),
-        DriveIntoMatchloader(MoveToPoint::getCommand(TILE_SIZE_MM * 0.5, 0, false, -50)),
+        DriveIntoMatchloader(MoveToPoint::getCommand(TILE_SIZE_MM * 0.5075, 0, false, -50)),
         Snip(AlignWithAxis::getCommand(TILE_SIZE_MM * 0.9, AlignmentAxis::VERT), 750),   
         ParallelCommandGroup::makeGroup( 
           { 
@@ -655,11 +671,10 @@ vector<CommandInterface*> fill_er_up_left(){
                 FrontRunElevatorSetpoint::getCommand(3.75)
               }
             ), 
-            DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 2, TILE_SIZE_MM * 0.925, false, -75))
+            DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 2, TILE_SIZE_MM * 0.975, false, -25))
           }
         ),
-        Score(),
-        
+        Score()
       }
     );  
 } 
@@ -673,7 +688,6 @@ vector<CommandInterface*> recf_auto_skills(){
         DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 4, TILE_SIZE_MM * 1, false, -75)),  
         Score(),  
         
-        
         ResetPose::getCommand({ResetFace::BACK, ResetFace::LEFT}), 
         AlignWithAxis::getCommand(TILE_SIZE_MM * 5.5, AlignmentAxis::HORI), 
         DriveIntoMatchloader(MoveToPoint::getCommand(TILE_SIZE_MM * 5.425, 0, false, -50)),
@@ -686,7 +700,7 @@ vector<CommandInterface*> recf_auto_skills(){
                 FrontRunElevatorSetpoint::getCommand(1)
               }
             ),  
-            DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 4, TILE_SIZE_MM * 0.925, false, -75))
+            DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 4, TILE_SIZE_MM * 0.95, false, -75))
           }
         ), 
         Score(),  
@@ -703,7 +717,7 @@ vector<CommandInterface*> recf_auto_skills(){
                 FrontRunElevatorSetpoint::getCommand(2)
               }
             ), 
-            DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 4, TILE_SIZE_MM * 0.925, false, -75))
+            DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 4, TILE_SIZE_MM * 0.95, false, -75))
           }
         ),  
         Score(), 
@@ -717,11 +731,11 @@ vector<CommandInterface*> recf_auto_skills(){
           { 
             SequentialCommandGroup::makeGroup( 
               { 
-                WaitFor::getCommand(250), 
-                FrontRunElevatorSetpoint::getCommand(3.75)
+                //WaitFor::getCommand(250), 
+                FrontRunElevatorSetpoint::getCommand(4)
               }
             ), 
-            DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 4, TILE_SIZE_MM * 0.925, false, -75))
+            DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 4, TILE_SIZE_MM * 0.95, false, -75))
           }
         ),
         Score(), 
@@ -734,11 +748,11 @@ vector<CommandInterface*> recf_auto_skills(){
           { 
             SequentialCommandGroup::makeGroup( 
               { 
-                WaitFor::getCommand(250), 
-                FrontRunElevatorSetpoint::getCommand(4.9)
+                //WaitFor::getCommand(250), 
+                FrontRunElevatorSetpoint::getCommand(5.2)
               }
             ), 
-            DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 4, TILE_SIZE_MM * 0.925, false, -75))
+            DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 4, TILE_SIZE_MM * 0.95, false, -25))
           }
         ),
         Score(),
@@ -749,26 +763,26 @@ vector<CommandInterface*> recf_auto_skills(){
         ResetPose::getCommand({ResetFace::BACK, ResetFace::LEFT}),  
         AlignWithAxis::getCommand(TILE_SIZE_MM * 5.5, AlignmentAxis::HORI),
         DriveIntoMatchloader(MoveToPoint::getCommand(TILE_SIZE_MM * 5.425, 0, false, -50)),
-        Snip(AlignWithAxis::getCommand(TILE_SIZE_MM * 0.9, AlignmentAxis::VERT), 750),   
+        Snip(AlignWithAxis::getCommand(TILE_SIZE_MM * 0.75, AlignmentAxis::VERT), 750),   
         ParallelCommandGroup::makeGroup( 
           { 
             SequentialCommandGroup::makeGroup( 
               { 
                 WaitFor::getCommand(250), 
-                FrontRunElevatorSetpoint::getCommand(3.5)
+                FrontRunElevatorSetpoint::getCommand(2.75)
               }
             ), 
-            DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 3, TILE_SIZE_MM * 3, false, -75))
+            DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 2.925, TILE_SIZE_MM * 3, false, -75))
           }
         ),
         Score(), 
        
         ModifyRobotState::getCommand("robot_state", "inverted", true), 
-        MoveToPoint::getCommand(TILE_SIZE_MM * 5.5, TILE_SIZE_MM * 0.75, true, 0),  
+        MoveToPoint::getCommand(TILE_SIZE_MM * 5.45, TILE_SIZE_MM * 0.75, true, 0),  
         ModifyRobotState::getCommand("robot_state", "inverted", false),  
         ResetPose::getCommand({ResetFace::LEFT, ResetFace::RIGHT}),
         DriveIntoMatchloader(MoveToPoint::getCommand(TILE_SIZE_MM * 5.425, 0, false, -50)), 
-        Snip(AlignWithAxis::getCommand(TILE_SIZE_MM * 0.9, AlignmentAxis::VERT), 750),   
+        Snip(AlignWithAxis::getCommand(TILE_SIZE_MM * 0.75, AlignmentAxis::VERT), 750),   
         ParallelCommandGroup::makeGroup( 
           { 
             SequentialCommandGroup::makeGroup( 
@@ -777,30 +791,48 @@ vector<CommandInterface*> recf_auto_skills(){
                 FrontRunElevatorSetpoint::getCommand(3.75)
               }
             ), 
-            DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 3, TILE_SIZE_MM * 3, false, -75))
+            DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 2.925, TILE_SIZE_MM * 3, false, -50))
           }
         ),
         Score(),  
 
         ModifyRobotState::getCommand("robot_state", "inverted", true), 
-        MoveToPoint::getCommand(TILE_SIZE_MM * 5.5, TILE_SIZE_MM * 0.75, true, 0),  
+        MoveToPoint::getCommand(TILE_SIZE_MM * 5.45, TILE_SIZE_MM * 0.75, true, 0),  
         ModifyRobotState::getCommand("robot_state", "inverted", false),  
         ResetPose::getCommand({ResetFace::LEFT, ResetFace::RIGHT}),
-        DriveIntoMatchloader(MoveToPoint::getCommand(TILE_SIZE_MM * 5.425, 0, false, -50)), 
-        Snip(AlignWithAxis::getCommand(TILE_SIZE_MM * 0.9, AlignmentAxis::VERT), 750),   
+        DriveIntoMatchloader(MoveToPoint::getCommand(TILE_SIZE_MM * 5.45, 0, false, -50)), 
+        Snip(AlignWithAxis::getCommand(TILE_SIZE_MM * 0.75, AlignmentAxis::VERT), 750),   
         ParallelCommandGroup::makeGroup( 
           { 
             SequentialCommandGroup::makeGroup( 
               { 
                 WaitFor::getCommand(250), 
-                FrontRunElevatorSetpoint::getCommand(4.9)
+                FrontRunElevatorSetpoint::getCommand(5.1)
               }
             ), 
-            DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 3, TILE_SIZE_MM * 3, false, -75))
+            DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 2.925, TILE_SIZE_MM * 3, false, -25))
           }
         ),
-        Score(),
+        Score(), 
 
+        ModifyRobotState::getCommand("robot_state", "inverted", true), 
+        MoveToPoint::getCommand(TILE_SIZE_MM * 5.45, TILE_SIZE_MM * 0.75, true, 0),  
+        ModifyRobotState::getCommand("robot_state", "inverted", false),  
+        ResetPose::getCommand({ResetFace::LEFT, ResetFace::RIGHT}),
+        DriveIntoMatchloader(MoveToPoint::getCommand(TILE_SIZE_MM * 5.45, 0, false, -50)), 
+        Snip(AlignWithAxis::getCommand(TILE_SIZE_MM * 0.75, AlignmentAxis::VERT), 750),   
+        ParallelCommandGroup::makeGroup( 
+          { 
+            SequentialCommandGroup::makeGroup( 
+              { 
+                WaitFor::getCommand(250), 
+                FrontRunElevatorSetpoint::getCommand(6.7)
+              }
+            ), 
+            DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 2.925, TILE_SIZE_MM * 3, false, 0))
+          }
+        ),
+        Score()
       }
     );
 }

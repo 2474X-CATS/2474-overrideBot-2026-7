@@ -51,7 +51,14 @@ void testAuto(vector<CommandInterface *> auton)
   robot.setAutonomousCommand(auton);
   thread telemThread = thread(runTelemetry);
   robot.autonControl();
-  robot.driverControl(false);
+}
+
+void runAuto(vector<CommandInterface *> auton){ 
+  robot.setAutonomousCommand(auton); 
+  Competition.autonomous([]()
+                         { robot.autonControl(); }); 
+  Competition.drivercontrol([](){return;});
+  runTelemetry();
 }
 
 void startCommandMatch()
@@ -60,7 +67,7 @@ void startCommandMatch()
   thread callBackTrigger = thread(scheduleCallbacks); 
   drawLogo(RobotState::getStateOf("is_team_color_blue"));
   robot.runTelemetryThread();
-}
+} 
 
 void startSkills(){ 
    RobotState::manuallyModifyState("is_team_color_blue", false); 
@@ -120,28 +127,32 @@ int main()
   Claw claw = Claw();
   Elevator elevator = Elevator();
   Toggle toggle = Toggle();
-  Blocker blocker = Blocker(); 
+  Blocker blocker = Blocker();
   
   robot.initialize(); 
 
   //------------------------------------------------------- 
   
-  thread g = thread(runGraphics); 
-  //testDrive();
   //-------------------RUN PROTOCOLS HERE------------------- 
-  
-  testAuto(   
-    /*
+  //testDrive();
+  //startSkills();  
+
+  testAuto( 
     RoutineWrap( 
       { 
-        DriveForward::getCommand(TILE_SIZE_MM), 
-        DriveForward::getCommand(-TILE_SIZE_MM), 
-        DriveForward::getCommand(TILE_SIZE_MM),
+        FrontRunElevatorSetpoint::getCommand(6.7), 
+        WaitUntil::getCommand("elevator", "reached", true), 
+        Score()
       }
-    ) 
-      */
-    recf_auto_skills() 
-  );  
+    )
+  );
+
+  
+  
+  
+ 
+  
+  
   
   
   

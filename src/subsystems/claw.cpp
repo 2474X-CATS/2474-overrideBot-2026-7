@@ -4,7 +4,7 @@ Claw* Claw::globalPtr = nullptr;
 
 const double Claw::MAXIMUM_TOLERABLE_DISTANCE = 60; 
 const int Claw::SCORE_DELAY_MILLIS = 0;
-const double Claw::MIN_CLEARANCE = 100;
+const double Claw::MIN_CLEARANCE = 150;
 
 Claw::Claw() : 
 Subsystem( 
