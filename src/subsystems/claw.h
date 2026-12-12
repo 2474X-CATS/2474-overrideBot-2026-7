@@ -20,7 +20,7 @@ class Claw : public Subsystem {
        
        bool triggeredPoach = false; 
 
-       vex::pneumatics clamp; 
+       vex::motor clamp; 
        vex::distance objectDetector;
        
        int lastTransitionStamp; 

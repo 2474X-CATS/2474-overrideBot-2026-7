@@ -23,22 +23,25 @@ void Toggle::init(){
 void Toggle::refreshData(){  
     if (!RobotState::getStateOf("in_autonomous")){ 
       set<bool>("auto_spin_enabled", true);
-    }   
+    } 
+
+    vex::color color = colorSensor.color();
+    
     if (colorSensor.isNearObject()){
       if (RobotState::getStateOf("is_team_color_blue")){ 
-         set<bool>("must_flip", colorSensor.color() != vex::color::blue); 
+         set<bool>("must_flip", color != vex::color::blue); 
       } else { 
-         set<bool>("must_flip", colorSensor.color() != vex::color::red); 
+         set<bool>("must_flip", color != vex::color::red); 
       } 
     } else {
       set<bool>("must_flip", false);
     }
 
     if (RobotState::getStateOf("toggle") || (get<bool>("auto_spin_enabled") && get<bool>("must_flip"))){  
-      set<double>("speed", 12); 
-      if (!RobotState::getStateOf("toggle")){ 
-         set<double>("speed", 9);
-      }
+      set<double>("speed", 12);
+      if (!RobotState::getStateOf("toggle")){   
+         set<double>("speed", 8);
+      } 
     } else {
       set<double>("speed", 0); 
     }

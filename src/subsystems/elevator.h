@@ -43,8 +43,7 @@ class Elevator : public Subsystem {
        
        vex::motor lifterTL;
        vex::motor lifterTR;
-       vex::motor lifterBL;
-       vex::motor lifterBR;
+       vex::motor lifterBL; 
        
        vex::rotation rot;
 
@@ -114,8 +113,12 @@ class FrontRunElevatorSetpoint : public Command<DummySystem>{
    public:
 
      static CommandInterface* getCommand(double stacks){ 
-      return new FrontRunElevatorSetpoint(stacks, 6 * 25.4); 
-     } 
+      return getCommand(stacks, 6 * 25.4);
+     }
+
+     static CommandInterface* getCommand(double stacks, double goalOffset){ 
+      return new FrontRunElevatorSetpoint(stacks, goalOffset);
+     }
 
      FrontRunElevatorSetpoint(double stackHeight, double goalOffset):
      Command<DummySystem>(GLOBAL_DUMMY), 

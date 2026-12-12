@@ -50,14 +50,15 @@ void testAuto(vector<CommandInterface *> auton)
 {
   robot.setAutonomousCommand(auton);
   thread telemThread = thread(runTelemetry);
-  robot.autonControl();
+  robot.autonControl(); 
+  robot.driverControl(true); 
 }
 
 void runAuto(vector<CommandInterface *> auton){ 
   robot.setAutonomousCommand(auton); 
   Competition.autonomous([]()
                          { robot.autonControl(); }); 
-  Competition.drivercontrol([](){return;});
+  Competition.drivercontrol([](){robot.stopEverything();});
   runTelemetry();
 }
 
@@ -119,8 +120,8 @@ int main()
 
   vexcodeInit();
   
-  //--------------------SUBSYSTEM CREATION----------------- 
-  
+  //--------------------SUBSYSTEM CREATION-----------------   
+
   Odometry odom = Odometry(); 
   Drivebase drive = Drivebase();
   SuperSystem ss = SuperSystem();
@@ -130,22 +131,27 @@ int main()
   Blocker blocker = Blocker();
   
   robot.initialize(); 
-
+  //thread g = thread(runGraphics); 
   //------------------------------------------------------- 
   
-  //-------------------RUN PROTOCOLS HERE------------------- 
+  //-------------------RUN PROTOCOLS HERE-------------------  
+  
+  //testDrive();  
+  //RobotState::manuallyModifyState("is_team_color_blue", true);  
+  //testDrive();   
+  
+  //startCommandMatch();  
+  startSkills();  
   //testDrive();
-  //startSkills();  
+ 
+  
+ 
+  
+  
+  
+ 
 
-  testAuto( 
-    RoutineWrap( 
-      { 
-        FrontRunElevatorSetpoint::getCommand(6.7), 
-        WaitUntil::getCommand("elevator", "reached", true), 
-        Score()
-      }
-    )
-  );
+  
 
   
   

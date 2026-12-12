@@ -24,7 +24,9 @@ extern double TILE_SIZE_MM;
 typedef enum {
     //INTAKING = 1, //Elevator dropped and the claw ready to receive (no auto transition), can intake
     PRIMED = 1, // Elevator active ,forearm out, has something, ready to score
-    MATCHLOADING,
+    MATCHLOADING, 
+    STANDING, 
+    IDLE,
     AUTO // Scoring macro activated 
 } SuperStructurePosition;
 

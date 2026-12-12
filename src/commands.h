@@ -10,7 +10,6 @@
 
 #include "streams/odometry.h"
 
-
 class RunSuperStructure : public ParallelCommandGroup {  
 
     public:
@@ -46,6 +45,31 @@ class ModifyRobotState : public Command<DummySystem> {
       modDirectory(dir),
       modName(nm),
       entryVal(val)
+      {};
+    
+    protected:
+      void start() override {return;};
+      void periodic() override; 
+      bool isOver() override;
+      void end() override {return;};
+};
+
+class SetSuperState : public Command<DummySystem> {  
+    
+    private:  
+
+      int state;
+      bool ran = false;
+
+    public:
+      
+      static CommandInterface* getCommand(SuperStructurePosition pos){ 
+         return new SetSuperState(GLOBAL_DUMMY, static_cast<int>(pos));
+      }
+
+      SetSuperState(DummySystem& dummy, int s): 
+      Command<DummySystem>(dummy),
+      state(s)
       {};
     
     protected:
@@ -193,43 +217,16 @@ class ResetPose : public Command<DummySystem> {
       void end() override;
 };
 
-class ResetFromGoal : public Command<Drivebase> { 
-   private: 
-      int g;  
-      int startTime;
-      Drivebase& drivebaseRef;   
-
-      bool switched = false;
-   public:  
-
-      static CommandInterface* getCommand(Setpoint goal){ 
-        return new ResetFromGoal(Drivebase::getObject(), goal);
-      };
-
-      ResetFromGoal(Drivebase& drive, Setpoint goal): 
-      Command<Drivebase>(drive), 
-      drivebaseRef(drive), 
-      g(goal){};  
-
-   protected:  
-      void start() override; 
-      void periodic() override; 
-      bool isOver() override;  
-      void end() override;
-};
-
 CommandInterface* Score();   
 CommandInterface* WaitForToggle(); 
 CommandInterface* DriveIntoElement(CommandInterface* driveComm); 
 CommandInterface* DriveIntoGoal(CommandInterface* driveComm, int timeout = 1200); 
-CommandInterface* DriveIntoMatchloader(CommandInterface* driveComm);
+CommandInterface* DriveIntoMatchloader(CommandInterface* driveComm, CommandInterface* followUp = WaitFor::getCommand(0));
 
 CommandInterface* Snip(CommandInterface* driveComm, double minVelocity = 500);
 
 CommandInterface* SnapHeading();  
 CommandInterface* ResetFromGoal(Setpoint goal); 
-
-CommandInterface* Clench(); 
 
 vector<CommandInterface*> RoutineWrap(vector<CommandInterface*> content); 
 
