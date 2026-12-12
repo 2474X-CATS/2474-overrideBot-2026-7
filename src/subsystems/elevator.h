@@ -42,7 +42,7 @@ class Elevator : public Subsystem {
        ElevatorState currentState = ElevatorState::E_HOLDING;
        
        vex::motor lifterTL;
-       vex::motor lifterTR;
+       //vex::motor lifterTR;
        vex::motor lifterBL;
        vex::motor lifterBR;
        

@@ -128,14 +128,13 @@ int main()
   
   //-------------------RUN PROTOCOLS HERE------------------- 
   
-  RobotState::manuallyModifyState("starting_left", false);
-  thread g = thread(runGraphics);
+  //RobotState::manuallyModifyState("starting_left", false);
+  //thread g = thread(runGraphics);
   //testDrive();  
-  
   testAuto( 
-      //cuz_lovejoy_asked() 
-      elim_wall_run_right()
-  );   
+    elim_wall_run_left()
+  );
+  //startCommandMatch(); 
   
   
   

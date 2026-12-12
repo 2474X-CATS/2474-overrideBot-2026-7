@@ -153,7 +153,7 @@ Odometry::Odometry():
     frontDist(vex::distance(vex::PORT5)),
     leftDist(vex::distance(vex::PORT13)),
     rightDist(vex::distance(vex::PORT4)), 
-    backDist(vex::distance(vex::PORT12))
+    backDist(vex::distance(vex::PORT21))
     { 
        set<bool>("oriented_c", true); 
     }; 
