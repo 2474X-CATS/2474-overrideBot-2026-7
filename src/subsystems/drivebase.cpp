@@ -6,8 +6,8 @@ Drivebase* Drivebase::globalPtr = nullptr;
 const double Drivebase::MAX_RPM = 450; 
 const double Drivebase::WHEEL_RADIUS_MM = 2.75 / 2 * 25.4;
 
-const double Drivebase::DRIVE_SENSITIVITY = 1;
-const double Drivebase::TURN_SENSITIVITY = 1;
+//const double Drivebase::DRIVE_SENSITIVITY = 1;
+//const double Drivebase::TURN_SENSITIVITY = 1;
 
 const double Drivebase::TRACK_WIDTH_MM = ROBOT_WIDTH_MM - (2 * 2 * 25.4); 
 
@@ -67,7 +67,13 @@ void Drivebase::periodic(){
 }
 
 void Drivebase::updateTelemetry(){   
-  return;
+  if (!RobotState::getStateOf("in_autonomous")){ 
+    DRIVE_SENSITIVITY = 1 - (Telemetry::inst.getValueAt<double>("elevator", "percentage_extended") * 0.5); 
+    TURN_SENSITIVITY = 1 - (Telemetry::inst.getValueAt<double>("elevator", "percentage_extended") * 0.25); 
+  } else { 
+    DRIVE_SENSITIVITY = 1;
+    TURN_SENSITIVITY = 1;
+  }
 }
 
 void Drivebase::stop(){ 
@@ -91,10 +97,7 @@ void Drivebase::tankDrive(double leftSpeed, double rightSpeed){
 
 void Drivebase::arcadeDrive(double speed, double rotation){   
     speed *= DRIVE_SENSITIVITY / 100 * 12.0; 
-    rotation *= TURN_SENSITIVITY / 100 * 12.0;
-    
-    accelLimiter->limit(speed); 
-    alphaLimiter->limit(rotation); 
+    rotation *= TURN_SENSITIVITY / 100 * 12.0; 
 
     manualDrive(speed, rotation);
 }
@@ -170,8 +173,8 @@ void DriveForward::setDistance(double dist){
 
 //------------------------------------------------------------- 
 
-const double TurnToHeading::PID_CONSTANTS_KP = 12.0/75;//12.0/75;
-const double TurnToHeading::PID_CONSTANTS_KI = 0.5; //0.01;//0.110;
+const double TurnToHeading::PID_CONSTANTS_KP = (12.0 - 2.5)/75.0;//12.0/75;
+const double TurnToHeading::PID_CONSTANTS_KI = 2.5; //0.5; //0.01;//0.110;
 const double TurnToHeading::PID_CONSTANTS_KD = 0.0275;//0.00875;//0.01;
 
 void TurnToHeading::start(){ 
@@ -180,10 +183,9 @@ void TurnToHeading::start(){
    pidConstants.P = PID_CONSTANTS_KP; 
    pidConstants.I = PID_CONSTANTS_KI; 
    pidConstants.D = PID_CONSTANTS_KD; 
-   pidConstants.maximumOutput = 9.5;
-   pidConstants.minimumOutput = 0;
-   pidConstants.iLimit = 2.5 * 2;
-   pidConstants.errorTolerance = 0.25;
+   pidConstants.maximumOutput = 12;  
+   pidConstants.iLimit = 1;
+   pidConstants.errorTolerance = 0.5;
 
    controller = new pidcontroller(pidConstants, 0); 
    controller->setLastTimestamp(Brain.Timer.time());   
@@ -425,8 +427,8 @@ void MoveToPoint::start(){
     turnConsts.P = TurnToHeading::PID_CONSTANTS_KP;
     turnConsts.I = TurnToHeading::PID_CONSTANTS_KI;
     turnConsts.D = TurnToHeading::PID_CONSTANTS_KD; 
-    turnConsts.maximumOutput = 9.5; 
-    turnConsts.iLimit = 2.5 * 2;
+    turnConsts.maximumOutput = 12;
+    turnConsts.iLimit = 1;
 
     driveConsts.P = DriveForward::PID_CONSTANTS_KP;
     driveConsts.I = DriveForward::PID_CONSTANTS_KI;

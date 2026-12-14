@@ -7,12 +7,11 @@ const double Elevator::MAX_HEIGHT = (40 * 25.4);
 const double Elevator::PRIMING_SPEED = 12;  
 const int Elevator::MACRO_DURATION = 250;
 
-const double Elevator::SPOOL_DIAMETER = Elevator::MAX_HEIGHT / (4.34 * M_PI);
+const double Elevator::SPOOL_DIAMETER = Elevator::MAX_HEIGHT / (2.22 * M_PI);
 
 Elevator& Elevator::getObject(){
   return *globalPtr;
 }
-
 
 Elevator::Elevator() : 
     Subsystem( 
@@ -35,25 +34,25 @@ Elevator::Elevator() :
         globalPtr = this;
     };
 
-void Elevator::init(){  
+void Elevator::init(){
+
     lifterTL.setStopping(vex::brakeType::hold);  
-    lifterBL.setStopping(vex::brakeType::hold);  
-    //lifterTR.setStopping(vex::brakeType::hold);  
-    lifterBR.setStopping(vex::brakeType::hold); 
-    
-    rot.setReversed(true);
+    lifterBL.setStopping(vex::brakeType::hold);    
+    lifterBR.setStopping(vex::brakeType::hold);  
+
     rot.setPosition(0, vex::rotationUnits::rev); 
     
     PIDConstants elevPID; 
-    elevPID.P = 0.01;
+    elevPID.P = 0.025;
     elevPID.I = 4.75;
     elevPID.D = 0.001;
     elevPID.iLimit = 1;
-    elevPID.errorTolerance = 7.5;
+    elevPID.errorTolerance = 20;
     elevPID.maximumOutput = 12 - 4.75;
     
     currentSetpoint = 0;  
-    controller = new pidcontroller(elevPID, 0); 
+    controller = new pidcontroller(elevPID, 0);  
+
 }
 
 void Elevator::stop(){ 
@@ -66,7 +65,7 @@ void Elevator::toggle(){
   lifterBR.spin(vex::directionType::fwd, -toggleSpeed, vex::voltageUnits::volt);    
   lifterTL.stop();
   //lifterTR.stop();
-  //Brain.Screen.printAt(20, 120, "Speed: %.2f", toggleSpeed); 
+  
 }
 
 void Elevator::move(double output){  
@@ -76,7 +75,8 @@ void Elevator::move(double output){
 }
 
 
-void Elevator::periodic(){
+void Elevator::periodic(){ 
+   //Brain.Screen.printAt(20, 120, "Position: %.2f", getPosition()); 
    double elevatorOutput = 0;  
    if (poached){ 
       if (Brain.Timer.time() - poachTimestamp > 250){ 
@@ -91,16 +91,28 @@ void Elevator::periodic(){
    if (poached){
      elevatorOutput = 5; 
    } else if (currentState == ElevatorState::E_PURSUING){     
+     Telemetry::inst.placeValueAt<double>(controller->getSetpoint(), "graph_data", "setpoint");
+     Telemetry::inst.placeValueAt<double>(getPosition(), "graph_data", "error");   
      elevatorOutput = controller->calculate(getPosition(), Brain.Timer.time());
-     //Telemetry::inst.placeValueAt<double>(controller->getSetpoint(), "graph_data", "setpoint");
-     //Telemetry::inst.placeValueAt<double>(getPosition(), "graph_data", "error"); 
+     /*
      if (controller->getSetpoint() == 0){ 
       elevatorOutput = -6;
      } else { 
       elevatorOutput = controller->calculate(getPosition(), Brain.Timer.time());
      } 
-   } else if (currentState == ElevatorState::E_HOLDING){ 
-     elevatorOutput = PRIMING_SPEED * raisingDirection;  
+     */
+
+   } else if (currentState == ElevatorState::E_HOLDING){  
+     if (RobotState::getStateOf("in_autonomous")){ 
+       if (controller->getSetpoint() <= 0){
+          elevatorOutput = -8.5; 
+       }
+     } else { 
+       elevatorOutput = PRIMING_SPEED * raisingDirection;   
+       if (elevatorOutput < 0 && Telemetry::inst.getValueAt<bool>("claw", "clamped")){ 
+        elevatorOutput *= 0.5;
+       }
+     }
    } else {
      elevatorOutput = -8;
    }
@@ -140,7 +152,8 @@ void Elevator::updateAuto(){
 }
 
 void Elevator::updateTelemetry(){
-    set<double>("percentage_extended", getPosition() / MAX_HEIGHT); 
+    set<double>("percentage_extended", rot.position(vex::rotationUnits::rev) / 2.22);  
+    Brain.Screen.printAt(20, 120, "Percent: %.2f", get<double>("percentage_extended")); 
     if (RobotState::getStateOf("in_autonomous")){ 
       updateAuto();
     } else { 
@@ -222,9 +235,7 @@ void RunElevator::end(){
 const double FrontRunElevatorSetpoint::STACK_HEIGHT =  6.5 * 25.4; 
 
 void FrontRunElevatorSetpoint::start(){ 
-  if (stacks != 0){ 
-    stacks += 0.5;
-  }
+  return;
 } 
 
 void FrontRunElevatorSetpoint::periodic(){ 

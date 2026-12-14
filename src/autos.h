@@ -42,6 +42,8 @@ vector<CommandInterface*> two_pin_alliance_right();
 vector<CommandInterface*> alliance_split_right(); 
 
 vector<CommandInterface*> elim_wall_run_right(); 
+ 
+vector<CommandInterface*> elim_wall_run_left();  
 
 vector<CommandInterface*> toggle_left(); 
 

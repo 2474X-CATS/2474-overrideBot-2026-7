@@ -113,7 +113,11 @@ class FrontRunElevatorSetpoint : public Command<DummySystem>{
 
      static CommandInterface* getCommand(double stacks){ 
       return new FrontRunElevatorSetpoint(stacks, 6 * 25.4); 
-     } 
+     }  
+
+     static CommandInterface* getCommand(double stacks, double offset){ 
+      return new FrontRunElevatorSetpoint(stacks, offset); 
+     }
 
      FrontRunElevatorSetpoint(double stackHeight, double goalOffset):
      Command<DummySystem>(GLOBAL_DUMMY), 

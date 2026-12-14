@@ -130,18 +130,12 @@ int main()
   
   //RobotState::manuallyModifyState("starting_left", false);
   //thread g = thread(runGraphics);
-  //testDrive();  
-  testAuto( 
-    elim_wall_run_left()
-  );
-  //startCommandMatch(); 
+  //testDrive();
   
-  
-  
-  
-   
+  //startCommandMatch();   
+  //startSkills(auto_skills());  
+  //testDrive(); 
  
-  
   
   /*
   testAuto( 
