@@ -47,19 +47,22 @@ class Odometry : public DataStream {
 
        double lastFwdPos = 0;
        double lastStrafePos = 0; 
-       double lastHeading; 
+       double lastHeading;  
 
        int stillStamp = -1; 
 
-       void calibratePerspective();
+       //void calibratePerspective();
 
        bool initialized = false; 
        bool distCapped = false;
 
        static const double INERTIAL_WHEEL_RADIUS;   
-       static const double ANG_ROT_DIST_FROM_CENTER;
-       static const double GOAL_WIDTH; 
-       static const double MATCHLOAD_CLEARANCE_MM;  
+       //static const double ANG_ROT_DIST_FROM_CENTER;
+       static const double GOAL_WIDTH;
+       static const double GOAL_CLEARANCE_MM;   
+
+       static const double INERTIAL_ANGLE_CONSTANT; 
+       double INITIAL_ROTATION;
 
        static const double OFFSET_COR_X; 
        static const double OFFSET_COR_Y; 

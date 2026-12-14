@@ -15,33 +15,74 @@ Toggle::Toggle():
 
 void Toggle::init(){   
     set<double>("speed", 0);
-    set<bool>("must_flip", true);
+    //set<bool>("must_flip", true);
     colorSensor.setLight(vex::ledState::on); 
-    colorSensor.setLightPower(100);
+    colorSensor.setLightPower(100);  
+} 
+
+void Toggle::initializeGrid(){ 
+  desiredColor = RobotState::getStateOf("is_team_color_blue") ? vex::color::blue : vex::color::red;
+  unwantedColor = desiredColor == vex::color::blue ? vex::color::red : vex::color::blue;   
+  
+  speedyGrid[0] = 0; //90 deg facing ^  
+  speedyGrid[3] = -1; //270 deg facing
+
+  if (RobotState::getStateOf("starting_left")){ //Must remember that toggles face opposite direction of drivebase
+     speedyGrid[1] = 0;//180 deg facing <-
+     speedyGrid[2] = -1;//0 deg facing ->
+  } else { 
+     speedyGrid[1] = -1;//180 deg facing <-
+     speedyGrid[2] = 0;//0 deg facing ->
+  } 
 }
 
-void Toggle::refreshData(){  
+int Toggle::findQuadrant(){  
+  int quadrant;
+  double heading = Telemetry::inst.getValueAt<double>("odometry", "heading_deg"); 
+  if (heading >= 45 && heading < 135){ 
+    quadrant = 0;
+  } else if (heading >= 135 && heading < 225){ 
+    quadrant = 1;
+  } else if (heading >= 225 && heading < 315){ 
+    quadrant = 2;
+  } else { 
+    quadrant = 3;
+  } 
+  return quadrant;
+}
+
+void Toggle::refreshData(){ 
+    
+  if (!initialized){ 
+      initializeGrid();  
+      initialized = true;
+    }   
+
     if (!RobotState::getStateOf("in_autonomous")){ 
       set<bool>("auto_spin_enabled", true);
-    } 
+    }  
 
-    vex::color color = colorSensor.color();
-    
-    if (colorSensor.isNearObject()){
-      if (RobotState::getStateOf("is_team_color_blue")){ 
-         set<bool>("must_flip", color != vex::color::blue); 
-      } else { 
-         set<bool>("must_flip", color != vex::color::red); 
-      } 
+    bool fastMode = true;
+
+    if (get<bool>("auto_spin_enabled") && colorSensor.isNearObject()){ 
+      vex::color color = colorSensor.color();
+      if (color != desiredColor){
+         set<bool>("must_flip", true);
+         int code = color == unwantedColor ? -1 : 0;
+         int fastCode = speedyGrid[findQuadrant()]; 
+         fastMode = fastCode == code;
+      } else {
+         set<bool>("must_flip", false);
+      }
     } else {
       set<bool>("must_flip", false);
-    }
+    }  
 
-    if (RobotState::getStateOf("toggle") || (get<bool>("auto_spin_enabled") && get<bool>("must_flip"))){  
-      set<double>("speed", 12);
-      if (!RobotState::getStateOf("toggle")){   
-         set<double>("speed", 8);
-      } 
+    fastMode = fastMode || RobotState::getStateOf("toggle");
+   
+    if (RobotState::getStateOf("toggle") || get<bool>("must_flip")){  
+      double toggleSpeed = fastMode ? 12 : 7.5;
+      set<double>("speed", toggleSpeed);
     } else {
       set<double>("speed", 0); 
     }

@@ -85,7 +85,7 @@ double Arc::generateY(double n){
 
 double Arc::generateTheta(double n){   
    Point center = getCenter();
-   double originHeading = getOriginHeading();
+   //double originHeading = getOriginHeading();
    double projectionAngle = (calculateLength() * 1.0 * n * curveDirection * -1) / getRadius(); 
    return angleSum(toDegrees(atan2(startPoint.y - center.y, startPoint.x - center.x)), curveDirection * -1 * projectionAngle);
 } 
@@ -147,8 +147,6 @@ double Bezier::generateY(double n){
 }
 
 double Bezier::generateSpeed(double n){    
-   double res; 
-
    double px = generateX(n); 
    double py = generateY(n); 
 

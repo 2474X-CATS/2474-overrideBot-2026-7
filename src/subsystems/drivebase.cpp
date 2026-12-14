@@ -14,13 +14,13 @@ Subsystem(
    { 
     (EntrySet){"is_on", EntryType::BOOL}
    }
-),
-leftFront(vex::motor(vex::PORT18)), //20 true 
-leftMid(vex::motor(vex::PORT19)),
-leftBack(vex::motor(vex::PORT20)), //19  
-rightFront(vex::motor(vex::PORT15)), //17 
+),  
+leftFront(vex::motor(vex::PORT18)), //20 true    
+leftMid(vex::motor(vex::PORT19)),  
+leftBack(vex::motor(vex::PORT20)), //19 
+rightFront(vex::motor(vex::PORT15)), //17
 rightMid(vex::motor(vex::PORT16)),
-rightBack(vex::motor(vex::PORT17)), //18 true   
+rightBack(vex::motor(vex::PORT17)), //18 true     
 leftMotors(leftFront, leftBack, leftMid), 
 rightMotors(rightFront, rightBack, rightMid)
 {
@@ -33,14 +33,14 @@ Subsystem(
    {
     (EntrySet){"is_on", EntryType::BOOL}
    }
-),
-rightFront(vex::motor(vex::PORT4, true)), //20 true 
-rightMid(vex::motor(vex::PORT5)),
-rightBack(vex::motor(vex::PORT6, true)), //19  
+), 
 
-leftFront(vex::motor(vex::PORT1, true)), //17 
+leftFront(vex::motor(vex::PORT1, true)), //17  
 leftMid(vex::motor(vex::PORT2)),
-leftBack(vex::motor(vex::PORT3, true)), //18 true    
+leftBack(vex::motor(vex::PORT3, true)), //18 true     
+rightFront(vex::motor(vex::PORT4, true)), //20 true 
+rightMid(vex::motor(vex::PORT5)), //19  
+rightBack(vex::motor(vex::PORT6, true)),
 
 leftMotors(leftFront, leftBack, leftMid), 
 rightMotors(rightFront, rightBack, rightMid)
@@ -115,7 +115,7 @@ void DriveForward::start(){
     pidConstants.D = PID_CONSTANTS_KD;
     //pidConstants.minimumOutput = 2.15;
     pidConstants.iLimit = 1;
-    pidConstants.maximumOutput = 12 - TurnToHeading::PID_CONSTANTS_KI;
+    pidConstants.maximumOutput = 12;// - TurnToHeading::PID_CONSTANTS_KI;
     pidConstants.errorTolerance = pidConstants.I / pidConstants.P;
     
     PIDConstants straightenConstants;
@@ -176,7 +176,6 @@ void TurnToHeading::start(){
    pidConstants.I = PID_CONSTANTS_KI; 
    pidConstants.D = PID_CONSTANTS_KD; 
    pidConstants.maximumOutput = 12;
-   //pidConstants.minimumOutput = 0;
    pidConstants.iLimit = 1;
    pidConstants.errorTolerance = 0.5; 
 
@@ -211,51 +210,7 @@ void TurnToHeading::setAngle(double angle){
 
 //----------------------------------------------------------------------------------------- 
 
-const double Pivot::PIV_PID_CONSTANTS_KP = 12.0 / 75;
-const double Pivot::PIV_PID_CONSTANTS_KI = 0;
-const double Pivot::PIV_PID_CONSTANTS_KD = 0.01;
 
-void Pivot::start(){
-   PIDConstants pidConsts;
-   pidConsts.P = PIV_PID_CONSTANTS_KP; 
-   pidConsts.I = PIV_PID_CONSTANTS_KI; 
-   pidConsts.D = PIV_PID_CONSTANTS_KD; 
-   pidConsts.errorTolerance = 0.5;
-   pidConsts.minimumOutput = 2;
-   pidConsts.maximumOutput = 12; /// ((arcRadius + Drivebase::TRACK_WIDTH_MM/2) / (Drivebase::TRACK_WIDTH_MM/2));
-   //ratio of driving to turning stays the same
-   controller = new pidcontroller(pidConsts, 0); 
-   controller->setLastTimestamp(Brain.Timer.time()); 
-} 
-
-void Pivot::periodic(){  
-   
-   double currentAngle = Telemetry::inst.getValueAt<double>("odometry", "heading_deg");  
-   double error = angleDifference(setpointAngle, currentAngle); 
-   
-   //Telemetry::inst.placeValueAt<double>(error, "graph", "error"); 
-
-   double feedback = controller->calculate(error, Brain.Timer.time()); 
-
-   //double leftOutput = feedback * ((arcRadius - Drivebase::TRACK_WIDTH_MM/2.0) / (Drivebase::TRACK_WIDTH_MM/2.0));
-   //double rightOutput = feedback * ((arcRadius + Drivebase::TRACK_WIDTH_MM/2.0) / (Drivebase::TRACK_WIDTH_MM/2.0)); 
-   
-   if (feedback > 0){ 
-      drivebaseRef.tankDrive(0, feedback); 
-   } else {
-      drivebaseRef.tankDrive(feedback, 0); 
-   } 
-
-}  
-
-bool Pivot::isOver(){   
-   double currentAngle = Telemetry::inst.getValueAt<double>("odometry", "heading_deg");
-   return controller->atSetpoint(angleDifference(setpointAngle, currentAngle)); 
-}
-
-void Pivot::end(){ 
-   drivebaseRef.manualDrive(0,0); 
-}
 //-----------------------------------------------------------------------------------------
 
 void ManualDrive::start(){
@@ -276,55 +231,8 @@ void ManualDrive::end(){
 
 //-----------------------------------------------------------------------------------------  
 
-void CurveInto::start(){  
 
-   PIDConstants consts; 
-   consts.P = DriveForward::PID_CONSTANTS_KP;
-   consts.I = DriveForward::PID_CONSTANTS_KI;
-   consts.D = DriveForward::PID_CONSTANTS_KD;
-   consts.errorTolerance = 3; 
-   consts.iLimit = 1;
-   //consts.minimumOutput = 4;
-   
-   startX = Telemetry::inst.getValueAt<double>("odometry", "x_position_mm"); 
-   startY = Telemetry::inst.getValueAt<double>("odometry", "y_position_mm"); 
-   double currentAngle = Telemetry::inst.getValueAt<double>("odometry", "heading_deg");
-   
-   double targetDist = hypot(targetY - startY, targetX - startX); 
-   double targetTheta = angleSum(toDegrees(atan2(targetY - startY, targetX - startX)), 0); 
- 
-   double thetaTrans = toRadians(angleDifference(targetTheta, currentAngle)); 
 
-   radius = targetDist / (2 * sin(thetaTrans)); 
-
-   consts.maximumOutput = 12 - fabs(getTurnVelocity(12)); 
-   
-   //Brain.Screen.print("Radius = %.2f", radius/*12 / ((fabs(radius) + Drivebase::TRACK_WIDTH_MM/2.0) / (Drivebase::TRACK_WIDTH_MM/2.0))*/); 
-   //Brain.Screen.newLine(); 
-
-   controller = new pidcontroller(consts, targetDist); 
-   controller->setLastTimestamp(Brain.Timer.time());
-} 
-
-void CurveInto::periodic(){
-   double distTraveled = hypot(Telemetry::inst.getValueAt<double>("odometry", "y_position_mm") - startY, Telemetry::inst.getValueAt<double>("odometry", "x_position_mm") - startX); 
-   double linOutput = controller->calculate(distTraveled, Brain.Timer.time());  
-   double angOutput = getTurnVelocity(linOutput);
-   drivebaseRef.tankDrive(linOutput + angOutput, linOutput - angOutput); 
-   //drivebaseRef.tankDrive(leftOutput, rightOutput);
-}
- 
-bool CurveInto::isOver(){ 
-   return controller->atSetpoint(hypot(Telemetry::inst.getValueAt<double>("odometry", "y_position_mm") - startY, Telemetry::inst.getValueAt<double>("odometry", "x_position_mm") - startX));
-} 
-
-void CurveInto::end(){ 
-   drivebaseRef.tankDrive(0,0);
-}
-
-double CurveInto::getTurnVelocity(double driveVelo){ 
-   return (Drivebase::TRACK_WIDTH_MM / (2 * radius)) * driveVelo;
-}
 //----------------------------------------------------------------------------------------- 
 
 void DriveToSetpoint::calibrateSetpoints_euc(double currentX, double currentY){ 
@@ -448,8 +356,8 @@ void MoveToPoint::start(){
 
     double theta = angleSum(toDegrees(atan2(setpY - currentY, setpX - currentX)), 180);  
     
-    setpX += cos(toRadians(theta)) * (offsetDist - driveConsts.errorTolerance); 
-    setpY += sin(toRadians(theta)) * (offsetDist - driveConsts.errorTolerance); 
+    setpX += cos(toRadians(theta)) * (offsetDist); 
+    setpY += sin(toRadians(theta)) * (offsetDist); 
     
 }  
 

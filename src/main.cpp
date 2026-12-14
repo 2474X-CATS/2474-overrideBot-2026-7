@@ -34,7 +34,6 @@ int scheduleCallbacks()
                          { robot.autonControl(); });
   Competition.drivercontrol([]()
                             { robot.driverControl(false); });
-
   //drawLogo(RobotState::getStateOf("is_team_color_blue"));
   return 0;
 }
@@ -54,7 +53,9 @@ void testAuto(vector<CommandInterface *> auton)
   robot.driverControl(true); 
 }
 
-void runAuto(vector<CommandInterface *> auton){ 
+void runAuto(vector<CommandInterface *> auton, bool startingLeft, bool colorBlue){  
+  RobotState::manuallyModifyState("starting_left", startingLeft); 
+  RobotState::manuallyModifyState("is_team_color_blue", colorBlue);
   robot.setAutonomousCommand(auton); 
   Competition.autonomous([]()
                          { robot.autonControl(); }); 
@@ -68,7 +69,7 @@ void startCommandMatch()
   thread callBackTrigger = thread(scheduleCallbacks); 
   drawLogo(RobotState::getStateOf("is_team_color_blue"));
   robot.runTelemetryThread();
-} 
+}
 
 void startSkills(){ 
    RobotState::manuallyModifyState("is_team_color_blue", false); 

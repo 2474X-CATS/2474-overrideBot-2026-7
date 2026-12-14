@@ -82,7 +82,7 @@ void Dashboard::drawBot(){
 
   double heading = toRadians(Telemetry::inst.getValueAt<double>("odometry", "heading_deg"));  
   
-  Brain.Screen.setPenWidth(1.25); 
+  Brain.Screen.setPenWidth(1); 
   
   drawEllipse(currentX, currentY, 2, globalColor.black); 
    

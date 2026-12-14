@@ -39,8 +39,6 @@ class Drivebase : public Subsystem {
       double DRIVE_MAX_VOLTAGE = 12; 
       double TURN_MAX_VOLTAGE = 12; 
 
-      //SRLimiter* accelLimiter = nullptr;
-      //SRLimiter* alphaLimiter = nullptr;
 
       vex::motor leftFront;  
       vex::motor leftMid;
@@ -66,6 +64,7 @@ class Drivebase : public Subsystem {
 
 //--------------------------------------------------------------------------------- 
 
+/*
 class Pivot : public Command<Drivebase> { 
    
    private:
@@ -99,9 +98,10 @@ class Pivot : public Command<Drivebase> {
      bool isOver() override;
      void end() override;
 };
-
+*/
 //---------------------------------------------------------------------------------
 
+/*
 class CurveInto : public Command<Drivebase> {  
 
     private:
@@ -141,6 +141,7 @@ class CurveInto : public Command<Drivebase> {
       void end() override;  
 
 }; 
+*/ 
 
 //---------------------------------------------------------------------------------
 
@@ -165,10 +166,10 @@ class ManualDrive : public Command<Drivebase> {
      
      ManualDrive(Drivebase& drive, double lSpeed, double rSpeed, double dur):
      Command<Drivebase>(drive),
-     drivebaseRef(drive),
      leftSpeed(lSpeed), 
-     rightSpeed(rSpeed), 
-     duration(dur)
+     rightSpeed(rSpeed),  
+     duration(dur), 
+     drivebaseRef(drive)
      {};  
 
    protected:
@@ -207,8 +208,8 @@ class DriveForward : public Command<Drivebase> {
 
      DriveForward(Drivebase& drive, double dist):  
      Command<Drivebase>(drive),
-     drivebaseRef(drive),
-     distance(dist)
+     distance(dist), 
+     drivebaseRef(drive)
      {};
 
      void setDistance(double distance);
@@ -250,9 +251,9 @@ class TurnToHeading : public Command<Drivebase> {
      }
 
      TurnToHeading(Drivebase& drive, double angle):  
-     Command<Drivebase>(drive),
-     drivebaseRef(drive), 
-     setpoint(angle)
+     Command<Drivebase>(drive), 
+     setpoint(angle), 
+     drivebaseRef(drive)
      {}; 
 
      void setAngle(double angle); 
@@ -371,9 +372,9 @@ class DriveToSetpoint : public SequentialCommandGroup {
 
     DriveToSetpoint(double x, double y, RouteType route, double offset) :  
     SequentialCommandGroup(TurnToHeading::getCommand(0)), 
+    path(route),
     setpointX(x),
-    setpointY(y),
-    path(route)
+    setpointY(y)
     {  
       if (path != RouteType::EUCLIDEAN){ 
           chainThen(DriveForward::getCommand(0))-> 
@@ -424,11 +425,11 @@ class MoveToPoint : public Command<Drivebase> {
 
     MoveToPoint(Drivebase& drive, double setpointX, double setpointY, bool centered, double offset): 
     Command<Drivebase>(drive),
-    drivebaseRef(drive),
     setpX(setpointX),
     setpY(setpointY),
-    cent(centered), 
-    offsetDist(offset) 
+    cent(centered),  
+    drivebaseRef(drive), 
+    offsetDist(offset)
     {};
   
   protected:  

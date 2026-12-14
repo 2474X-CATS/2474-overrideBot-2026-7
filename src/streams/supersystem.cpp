@@ -22,11 +22,10 @@ void SuperSystem::init(){
 
 void SuperSystem::refreshData(){
 
-    bool inPossession = Telemetry::inst.getValueAt<bool>("claw", "in_possession"); 
+    //bool inPossession = Telemetry::inst.getValueAt<bool>("claw", "in_possession"); 
     
     switch (get<int>("position")){
-        case MATCHLOADING:
-        case STANDING:
+        case IDLE:
             break;
         case PRIMED:
             if (get<bool>("macro_requested")){

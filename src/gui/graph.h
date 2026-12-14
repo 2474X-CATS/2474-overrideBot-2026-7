@@ -58,11 +58,11 @@ class Graph : public Sprite {
     public:
       Graph(std::string title, vector<DataSupplier> outputs): 
       Sprite(40,25,360,180),
-      displayTimeRange(10000),
-      minimumTimestamp(Brain.Timer.time()), 
-      outputSupplier(outputs), 
+      outputSupplier(outputs),   
       header(title), 
-      charsInTitle(title.size())
+      charsInTitle(title.size()),  
+      displayTimeRange(10000), 
+      minimumTimestamp(Brain.Timer.time())
       {};
 
       void draw() override; 

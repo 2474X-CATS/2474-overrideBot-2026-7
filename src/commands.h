@@ -151,9 +151,9 @@ class WaitUntilValue : public Command<DummySystem> {
        WaitUntilValue(DummySystem& dummy, std::string dir, std::string nm, double compVal, int sign): 
        Command<DummySystem>(dummy),   
        directory(dir),
-       name(nm), 
-       comparisonValue(compVal), 
-       transform(sign)
+       name(nm),  
+       transform(sign), 
+       comparisonValue(compVal)
        {}; 
 
     protected:    
@@ -222,6 +222,7 @@ CommandInterface* WaitForToggle();
 CommandInterface* DriveIntoElement(CommandInterface* driveComm); 
 CommandInterface* DriveIntoGoal(CommandInterface* driveComm, int timeout = 1200); 
 CommandInterface* DriveIntoMatchloader(CommandInterface* driveComm, CommandInterface* followUp = WaitFor::getCommand(0));
+CommandInterface* Clench();
 
 CommandInterface* Snip(CommandInterface* driveComm, double minVelocity = 500);
 

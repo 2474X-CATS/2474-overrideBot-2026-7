@@ -113,7 +113,7 @@ void Graph::drawTicks(){
 
     renderText(lastTick.str(), x + width - (lastTick.str().size() * 4), y + height + 17, globalColor.black, globalColor.white, vex::fontType::mono15);
 
-    double interval = displayTimeRange / 5.0;  
+    //double interval = displayTimeRange / 5.0;  
     Brain.Screen.setPenWidth(2); 
 
     for (int i = 0; i <= 5; i++){  

@@ -27,8 +27,8 @@ Elevator::Elevator() :
         }
     ),
     lifterTL(vex::motor(vex::PORT2, vex::ratio18_1)),
+    lifterTR(vex::motor(vex::PORT10, vex::ratio18_1, true)), 
     lifterBL(vex::motor(vex::PORT9, vex::ratio18_1)),
-    lifterTR(vex::motor(vex::PORT10, vex::ratio18_1, true)),
     rot(vex::rotation(vex::PORT3))
     {
         globalPtr = this;
@@ -40,16 +40,11 @@ void Elevator::init(){
     lifterBL.setStopping(vex::brakeType::hold);  
     lifterTR.setStopping(vex::brakeType::hold);   
     
-    //rot.setReversed(true);
     rot.setPosition(0, vex::rotationUnits::rev); 
     
     PIDConstants elevPID; 
     elevPID.P = 0.025;
     elevPID.I = 4.75;
-    PIDConstants elevPID;
-
-    elevPID.P = 0.018;
-    elevPID.I = 5.5;
     elevPID.D = 0.001;
     elevPID.iLimit = 1;
     elevPID.errorTolerance = 2.5;
@@ -66,19 +61,9 @@ void Elevator::stop(){
 void Elevator::toggle(){
   double toggleSpeed = Telemetry::inst.getValueAt<double>("toggle", "speed"); 
   lifterBL.spin(vex::directionType::fwd, -toggleSpeed, vex::voltageUnits::volt); 
-  lifterBR.spin(vex::directionType::fwd, -toggleSpeed, vex::voltageUnits::volt);    
+  lifterTR.spin(vex::directionType::fwd, -toggleSpeed, vex::voltageUnits::volt);    
   lifterTL.stop();
   //lifterTR.stop();
-  
-  lifterBL.spin(vex::directionType::fwd, -toggleSpeed, vex::voltageUnits::volt);     
-  lifterTL.stop();
-  lifterTR.stop();
-}
-
-void Elevator::move(double output){  
-  lifterTL.spin(vex::directionType::fwd, output, vex::voltageUnits::volt); 
-  lifterBL.spin(vex::directionType::fwd, output, vex::voltageUnits::volt); 
-  lifterBR.spin(vex::directionType::fwd, output, vex::voltageUnits::volt); 
 }
 
 void Elevator::move(double output){   
@@ -93,7 +78,7 @@ void Elevator::periodic(){
       if (Brain.Timer.time() - poachTimestamp > 100){ 
          poached = false;
       }
-   } else if (get<bool>("poach_requested") && !RobotState::getStateOf("in_autonomous")){ 
+   } else if (get<bool>("poach_requested")){ 
       poached = true; 
       poachTimestamp = Brain.Timer.time();
       set<bool>("poach_requested", false);
@@ -109,11 +94,11 @@ void Elevator::periodic(){
      if (RobotState::getStateOf("in_autonomous")){ 
       if (currentSetpoint <= 0){ 
          elevatorOutput = -12;
-      } 
+      }
      } else { 
       elevatorOutput = PRIMING_SPEED * raisingDirection; 
       if (elevatorOutput < 0 && Telemetry::inst.getValueAt<bool>("claw", "in_possession")){ 
-        elevatorOutput *= 0.5; 
+        elevatorOutput *= 0.5;
       }
      }
      
@@ -135,7 +120,7 @@ void Elevator::updateDrivercontrol(){
      raisingDirection = 1;
   } else if (RobotState::getStateOf("fall")){ 
      raisingDirection = -1;
-  } else { 
+  } else {
      raisingDirection = 0;
   }   
 } 
@@ -156,9 +141,7 @@ void Elevator::updateAuto(){
 void Elevator::updateTelemetry(){   
     set<double>("percentage_extended", rot.position(vex::rotationUnits::rev) / 2.22);
     set<bool>("stuck", (get<double>("percentage_extended") > 0.75) && getVelocity() < 100);  
-    //Brain.Screen.printAt(20, 120, "Rotations: %.2f", rot.position(vex::rotationUnits::rev));
-void Elevator::updateTelemetry(){
-    set<double>("percentage_extended", rot.position(vex::rotationUnits::rev) / 2.22);  
+  
     Brain.Screen.printAt(20, 120, "Percent: %.2f", get<double>("percentage_extended")); 
     if (RobotState::getStateOf("in_autonomous")){ 
       updateAuto();
@@ -193,8 +176,6 @@ bool Elevator::reachedSetpoint(){
 void Elevator::findNextSetpoint(){ 
    SuperStructurePosition pos = static_cast<SuperStructurePosition>(Telemetry::inst.getValueAt<int>("ss_manager", "position"));
    switch (pos){
-      case MATCHLOADING:
-      case STANDING:
       case IDLE:
           setSetpoint(-2);
           break;

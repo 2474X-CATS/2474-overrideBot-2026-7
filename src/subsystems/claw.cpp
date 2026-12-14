@@ -2,14 +2,14 @@
 
 Claw* Claw::globalPtr = nullptr; 
 
-const double Claw::MAXIMUM_TOLERABLE_DISTANCE = 85; 
+const double Claw::MAXIMUM_TOLERABLE_DISTANCE = 60; 
 const int Claw::SCORE_DELAY_MILLIS = 0;
-const double Claw::MIN_CLEARANCE = 150;
+const double Claw::MIN_CLEARANCE = 100;
 
 Claw::Claw() : 
 Subsystem( 
    "claw", 
-   {
+   {   
     (EntrySet){"active", EntryType::BOOL}, 
     (EntrySet){"in_possession", EntryType::BOOL},
     (EntrySet){"waiting", EntryType::BOOL}, 
@@ -28,24 +28,16 @@ Claw& Claw::getObject(){
 }
 
 void Claw::init(){  
-    clamp.setBrake(vex::brakeType::coast); 
-    clamp.setPosition(0, vex::rotationUnits::rev); 
-    clearance = MIN_CLEARANCE; 
-    lastTransitionStamp = Brain.Timer.time();  
+    clamp.set(true);  
+    clearance = MIN_CLEARANCE;
 }
 
-void Claw::periodic(){
-  if (get<bool>("open")){ 
-    clamp.spin(vex::directionType::rev, 12, vex::voltageUnits::volt);
-  } else if (get<bool>("scoop")){
-    clamp.spin(vex::directionType::fwd, 12, vex::voltageUnits::volt);
-  } else {
-    clamp.stop(); 
-  }
+void Claw::periodic(){  
+    clamp.set(get<bool>("clamped"));
 } 
 
 void Claw::stop(){
-   clamp.stop(); 
+   clamp.set(false); 
 }
 
 bool Claw::sensesObject(){
@@ -53,59 +45,50 @@ bool Claw::sensesObject(){
 }
 
 void Claw::updateDrivercontrol(){ 
-   set<bool>("open", RobotState::getStateOf("opening")); 
-   set<bool>("scoop", RobotState::getStateOf("scooping"));
+   set<bool>("clamped", RobotState::getStateOf("clamp"));  
 } 
 
 void Claw::updateAuto(){
    SuperStructurePosition pos = static_cast<SuperStructurePosition>(Telemetry::inst.getValueAt<int>("ss_manager", "position"));
    switch (pos){ 
-      case STANDING:
-        set<bool>("scoop", get<bool>("in_possession"));
-        set<bool>("open", !get<bool>("in_possession"));
-        break;
-      case MATCHLOADING:
-        set<bool>("scoop", true);  
-        set<bool>("open", false);
-        break;
-      case PRIMED:
       case IDLE:
-        set<bool>("open", false); 
-        set<bool>("scoop", false); 
+        set<bool>("clamped", get<bool>("in_possession") && get<bool>("auto_clamp_enabled"));
         break;
+      case PRIMED: 
+        set<bool>("clamped", true); 
+        break; 
       case AUTO:
         if (get<bool>("waiting")){
           if (Brain.Timer.time() - lastTransitionStamp >= SCORE_DELAY_MILLIS){ 
             set<bool>("active", false);
-            set<bool>("waiting", false); 
-            set<bool>("open", true);
+            set<bool>("waiting", false);
             Telemetry::inst.placeValueAt<bool>(true, "ss_manager", "task_completed"); 
             clearance = 0;
           } 
         } else if (get<bool>("active")){ 
            set<bool>("waiting", true);
+           set<bool>("clamped", false);
            lastTransitionStamp = Brain.Timer.time();
         }
         break;
    }
 }
 
-void Claw::updateTelemetry(){   
-   set<bool>("in_possession", sensesObject());
+void Claw::updateTelemetry(){ 
+   set<bool>("in_possession", sensesObject());  
+   
    if (RobotState::getStateOf("in_autonomous")){ 
       updateAuto();
    } else { 
       updateDrivercontrol();
-   }
+   }  
 
-   bool signalPoach = get<bool>("in_possession") && !get<bool>("scoop"); 
-
-   if (signalPoach && !triggeredPoach){ 
+   if (get<bool>("clamped") && get<bool>("in_possession") && !triggeredPoach){ 
       Telemetry::inst.placeValueAt<bool>(true, "elevator", "poach_requested"); 
       triggeredPoach = true;
-   } else if(!get<bool>("in_possession") && get<bool>("scoop")){
+   } else if(!get<bool>("clamped")){
       triggeredPoach = false;
-   }  
+   } 
 
 }  
 

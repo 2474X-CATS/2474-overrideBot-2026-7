@@ -101,7 +101,7 @@ vector<Routine> generateRoutinePool(){
 vector<CommandInterface*> three_pin_alliance_right(){ 
   return RoutineWrap( 
          {
-         ResetPose::getCommand({ResetFace::LEFT, ResetFace::RIGHT, ResetFace::BACK}),  
+         //ResetPose::getCommand({ResetFace::LEFT, ResetFace::RIGHT, ResetFace::BACK}),  
          WaitForToggle(),
          FrontRunElevatorSetpoint::getCommand(0), 
          DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 2, TILE_SIZE_MM, false, 0)), 
@@ -129,8 +129,7 @@ vector<CommandInterface*> three_pin_alliance_right(){
 
 vector<CommandInterface*> three_pin_alliance_left(){ 
   return RoutineWrap({
-
-         ResetPose::getCommand({ResetFace::LEFT, ResetFace::RIGHT, ResetFace::BACK}),    
+         //ResetPose::getCommand({ResetFace::LEFT, ResetFace::RIGHT, ResetFace::BACK}),    
          WaitForToggle(),
          FrontRunElevatorSetpoint::getCommand(0, 3 * 25.4), 
          AlignWithAxis::getCommand(TILE_SIZE_MM, AlignmentAxis::VERT),  
@@ -161,7 +160,7 @@ vector<CommandInterface*> three_pin_alliance_left(){
 vector<CommandInterface*> alliance_split_right(){ 
   return RoutineWrap(  
       {    
-       ResetPose::getCommand({ResetFace::LEFT, ResetFace::RIGHT, ResetFace::BACK}),
+       //ResetPose::getCommand({ResetFace::LEFT, ResetFace::RIGHT, ResetFace::BACK}),
        WaitForToggle(),
        FrontRunElevatorSetpoint::getCommand(0),  
        DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 2.1, TILE_SIZE_MM, false, -150)), 
@@ -200,7 +199,7 @@ vector<CommandInterface*> alliance_split_right(){
 vector<CommandInterface*> alliance_split_left(){ 
   return RoutineWrap(  
       {    
-       ResetPose::getCommand({ResetFace::LEFT, ResetFace::RIGHT, ResetFace::BACK}),
+       //ResetPose::getCommand({ResetFace::LEFT, ResetFace::RIGHT, ResetFace::BACK}),
        WaitForToggle(),
        FrontRunElevatorSetpoint::getCommand(0),  
        DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 4, TILE_SIZE_MM, false, -150)), 
@@ -240,7 +239,7 @@ vector<CommandInterface*> alliance_split_left(){
 vector<CommandInterface*> elim_wall_run_left(){ 
   return RoutineWrap(  
       {    
-       ResetPose::getCommand({ResetFace::LEFT, ResetFace::RIGHT, ResetFace::BACK}),
+       //ResetPose::getCommand({ResetFace::LEFT, ResetFace::RIGHT, ResetFace::BACK}),
        WaitForToggle(),
        FrontRunElevatorSetpoint::getCommand(0),  
        DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 4, TILE_SIZE_MM, false, -150)), 
@@ -280,7 +279,7 @@ vector<CommandInterface*> elim_wall_run_left(){
 vector<CommandInterface*> elim_wall_run_right(){ 
   return RoutineWrap(  
       {    
-       ResetPose::getCommand({ResetFace::LEFT, ResetFace::RIGHT, ResetFace::BACK}),
+       //ResetPose::getCommand({ResetFace::LEFT, ResetFace::RIGHT, ResetFace::BACK}),
        WaitForToggle(),
        FrontRunElevatorSetpoint::getCommand(0),  
        DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 2.1, TILE_SIZE_MM, false, -150)), 
@@ -320,7 +319,7 @@ vector<CommandInterface*> elim_wall_run_right(){
 
 vector<CommandInterface*> four_pin_alliance_left(){  
   return {  
-         ResetPose::getCommand({ResetFace::LEFT, ResetFace::RIGHT, ResetFace::BACK}),  
+         //ResetPose::getCommand({ResetFace::LEFT, ResetFace::RIGHT, ResetFace::BACK}),  
          WaitForToggle(),
          FrontRunElevatorSetpoint::getCommand(0), 
          DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 4, TILE_SIZE_MM * 1, false, -100)), 

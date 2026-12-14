@@ -118,18 +118,15 @@ CommandInterface* DriveIntoElement(CommandInterface* driveComm){
     
     return SequentialCommandGroup::makeGroup( 
         {  
-           SetSuperState::getCommand(SuperStructurePosition::STANDING),
-           //ModifyRobotState::getCommand("claw", "auto_clamp_enabled", true),
-           RaceCommandGroup::makeGroup( 
+           ModifyRobotState::getCommand("claw", "auto_clamp_enabled", true),
+           RaceCommandGroup::makeGroup(
             { 
-             driveComm,
-             WaitForSSState::getCommand(SuperStructurePosition::PRIMED)  
+             driveComm, 
+             WaitUntil::getCommand("claw", "in_possession", true)
             }
-           ),
-           //ModifyRobotState::getCommand("claw", "auto_clamp_enabled", false),  
-           SetSuperState::getCommand(SuperStructurePosition::MATCHLOADING),
-           WaitFor::getCommand(350), 
+           ), 
            SetSuperState::getCommand(SuperStructurePosition::PRIMED),
+           ModifyRobotState::getCommand("claw", "auto_clamp_enabled", false),  
         }
     ); 
     
@@ -140,31 +137,34 @@ CommandInterface* DriveIntoGoal(CommandInterface* driveComm, int timeout){
         {  
             RaceCommandGroup::makeGroup( 
             { 
-              driveComm, 
+              driveComm,
               SequentialCommandGroup::makeGroup( 
                  { 
-                    WaitFor::getCommand(timeout), 
+                    WaitFor::getCommand(timeout),  
                     WaitUntil::getCommand("odometry", "cemented", true),
+                    WaitUntil::getCommand("odometry", "obstructed", false)
                  }
               )
             }
             )
         }
     ); 
-}  
+}   
+
+CommandInterface* Clench(){ 
+    return SetSuperState::getCommand(SuperStructurePosition::PRIMED);
+}
 
 CommandInterface* DriveIntoMatchloader(CommandInterface* driveComm, CommandInterface* followUp){ 
     return SequentialCommandGroup::makeGroup( 
         { 
-           SetSuperState::getCommand(SuperStructurePosition::MATCHLOADING),
            RaceCommandGroup::makeGroup( 
             {
                driveComm,
                WaitUntil::getCommand("claw", "in_possession", true)
             }
            ),
-           followUp, 
-           WaitFor::getCommand(150),
+           followUp,
            SetSuperState::getCommand(SuperStructurePosition::PRIMED),
         }
     );
@@ -198,8 +198,8 @@ vector<CommandInterface*> RoutineWrap(vector<CommandInterface*> content){
      content.begin(), 
      SequentialCommandGroup::makeGroup( 
         { 
-           WaitUntil::getCommand("odometry", "opened", true)
-          // WaitFor::getCommand(200)
+           WaitUntil::getCommand("odometry", "opened", true), 
+           ResetPose::getCommand({ResetFace::BACK, ResetFace::RIGHT, ResetFace::LEFT}) 
         }
      )
   );
