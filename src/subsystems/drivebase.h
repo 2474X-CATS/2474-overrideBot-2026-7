@@ -34,10 +34,13 @@ class Drivebase : public Subsystem {
       static Drivebase* globalPtr;  
  
       double TURN_SENSITIVITY = 1; 
-      double DRIVE_SENSITIVITY = 1;  
+      double DRIVE_SENSITIVITY = 1;   
 
-      SRLimiter* accelLimiter = nullptr;
-      SRLimiter* alphaLimiter = nullptr;
+      double DRIVE_MAX_VOLTAGE = 12; 
+      double TURN_MAX_VOLTAGE = 12; 
+
+      //SRLimiter* accelLimiter = nullptr;
+      //SRLimiter* alphaLimiter = nullptr;
 
       vex::motor leftFront;  
       vex::motor leftMid;
@@ -108,8 +111,11 @@ class CurveInto : public Command<Drivebase> {
       double startY; 
 
       double targetX;
-      double targetY;
-      double radius;
+      double targetY;  
+      
+      double radius; 
+
+      double getTurnVelocity(double driveVelo); 
        
       //double distTraveled = 0; 
 
@@ -188,9 +194,6 @@ class DriveForward : public Command<Drivebase> {
   
      pidcontroller* straightener = nullptr;
 
-     static const double STRAIGHTEN_PID_KP; 
-     static const double STRAIGHTEN_PID_KI; 
-     static const double STRAIGHTEN_PID_KD;
    
    public:
       

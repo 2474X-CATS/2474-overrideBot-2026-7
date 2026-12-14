@@ -7,12 +7,9 @@ class Toggle : public DataStream {
 
     private:
 
-      //vex::motor toggle;
       vex::optical colorSensor; 
 
     public:
-
-      //static Toggle& getObject(); 
 
       Toggle();
       

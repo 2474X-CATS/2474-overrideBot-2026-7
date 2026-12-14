@@ -23,12 +23,10 @@ void SuperSystem::init(){
 void SuperSystem::refreshData(){
 
     bool inPossession = Telemetry::inst.getValueAt<bool>("claw", "in_possession"); 
-
+    
     switch (get<int>("position")){
         case MATCHLOADING:
-            if (Telemetry::inst.getValueAt<bool>("claw", "clamped")){
-              setPosition(SuperStructurePosition::PRIMED);
-            }
+        case STANDING:
             break;
         case PRIMED:
             if (get<bool>("macro_requested")){
@@ -39,7 +37,7 @@ void SuperSystem::refreshData(){
             break;
         case AUTO:
             if (get<bool>("task_completed") && !Telemetry::inst.getValueAt<bool>("odometry", "obstructed")){ 
-              setPosition(SuperStructurePosition::MATCHLOADING);
+              setPosition(SuperStructurePosition::IDLE);
             }
             break;
         default:

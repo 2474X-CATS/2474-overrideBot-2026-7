@@ -10,7 +10,6 @@
 
 #include "streams/odometry.h"
 
-
 class RunSuperStructure : public ParallelCommandGroup {  
 
     public:
@@ -49,10 +48,35 @@ class ModifyRobotState : public Command<DummySystem> {
       {};
     
     protected:
-      void start() override;
+      void start() override {return;};
       void periodic() override; 
       bool isOver() override;
-      void end() override;
+      void end() override {return;};
+};
+
+class SetSuperState : public Command<DummySystem> {  
+    
+    private:  
+
+      int state;
+      bool ran = false;
+
+    public:
+      
+      static CommandInterface* getCommand(SuperStructurePosition pos){ 
+         return new SetSuperState(GLOBAL_DUMMY, static_cast<int>(pos));
+      }
+
+      SetSuperState(DummySystem& dummy, int s): 
+      Command<DummySystem>(dummy),
+      state(s)
+      {};
+    
+    protected:
+      void start() override {return;};
+      void periodic() override; 
+      bool isOver() override;
+      void end() override {return;};
 };
 
 class WaitFor : public Command<DummySystem>{   
@@ -73,9 +97,9 @@ class WaitFor : public Command<DummySystem>{
     
     protected:
       void start() override; 
-      void periodic() override; 
+      void periodic() override {return;}; 
       bool isOver() override;  
-      void end() override;
+      void end() override{return;};
 };  
 
 class WaitUntil : public Command<DummySystem> { 
@@ -100,11 +124,44 @@ class WaitUntil : public Command<DummySystem> {
        {}; 
 
     protected:    
-      void start() override; 
-      void periodic() override; 
+      void start() override {return;}; 
+      void periodic() override{return;}; 
       bool isOver() override;  
-      void end() override;
+      void end() override{return;};
 };  
+
+class WaitUntilValue : public Command<DummySystem> { 
+    private:  
+
+       std::string directory; 
+       std::string name; 
+       int transform;
+       double comparisonValue; 
+
+    public:
+
+       static CommandInterface* isLessThan(std::string dir, std::string nm, double compValue){ 
+         return new WaitUntilValue(GLOBAL_DUMMY, dir, nm, compValue, -1);
+       } 
+ 
+       static CommandInterface* isGreaterThan(std::string dir, std::string nm, double compValue){ 
+         return new WaitUntilValue(GLOBAL_DUMMY, dir, nm, compValue, 1);
+       }
+       
+       WaitUntilValue(DummySystem& dummy, std::string dir, std::string nm, double compVal, int sign): 
+       Command<DummySystem>(dummy),   
+       directory(dir),
+       name(nm), 
+       comparisonValue(compVal), 
+       transform(sign)
+       {}; 
+
+    protected:    
+      void start() override {return;}; 
+      void periodic() override{return;}; 
+      bool isOver() override;  
+      void end() override{return;};
+}; 
 
 class WaitForSSState : public Command<DummySystem> { 
 
@@ -160,44 +217,18 @@ class ResetPose : public Command<DummySystem> {
       void end() override;
 };
 
-class ResetFromGoal : public Command<Drivebase> { 
-   private: 
-      int g;  
-      int startTime;
-      Drivebase& drivebaseRef;   
-
-      bool switched = false;
-   public:  
-
-      static CommandInterface* getCommand(Setpoint goal){ 
-        return new ResetFromGoal(Drivebase::getObject(), goal);
-      };
-
-      ResetFromGoal(Drivebase& drive, Setpoint goal): 
-      Command<Drivebase>(drive), 
-      drivebaseRef(drive), 
-      g(goal){};  
-
-   protected:  
-      void start() override; 
-      void periodic() override; 
-      bool isOver() override;  
-      void end() override;
-};
-
 CommandInterface* Score();   
 CommandInterface* WaitForToggle(); 
-CommandInterface* DriveIntoElement(CommandInterface* driveComm);
-CommandInterface* DriveIntoGoal(CommandInterface* driveComm); 
-CommandInterface* DriveIntoGoal(CommandInterface* driveComm, int timeout);
+CommandInterface* DriveIntoElement(CommandInterface* driveComm); 
+CommandInterface* DriveIntoGoal(CommandInterface* driveComm, int timeout = 1200); 
+CommandInterface* DriveIntoMatchloader(CommandInterface* driveComm, CommandInterface* followUp = WaitFor::getCommand(0));
+
+CommandInterface* Snip(CommandInterface* driveComm, double minVelocity = 500);
 
 CommandInterface* SnapHeading();  
 CommandInterface* ResetFromGoal(Setpoint goal); 
 
-CommandInterface* Clench(); 
-
 vector<CommandInterface*> RoutineWrap(vector<CommandInterface*> content); 
-
 
 
 #endif

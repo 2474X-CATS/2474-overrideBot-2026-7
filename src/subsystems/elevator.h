@@ -29,12 +29,12 @@ class Elevator : public Subsystem {
        pidcontroller* controller = nullptr; 
 
        int raisingDirection = 0;
-       int scoreStamp = 0; 
+       int scoreStamp = 0;  
        
        bool poached = false; 
        double poachTimestamp = 0.0;
 
-       double currentSetpoint;
+       double currentSetpoint; 
        
        void updateDrivercontrol(); 
        void updateAuto();  
@@ -43,8 +43,7 @@ class Elevator : public Subsystem {
        
        vex::motor lifterTL;
        //vex::motor lifterTR;
-       vex::motor lifterBL;
-       vex::motor lifterBR;
+       vex::motor lifterBL; 
        
        vex::rotation rot;
 
@@ -56,7 +55,8 @@ class Elevator : public Subsystem {
        void findNextSetpoint();
        void regulatePriming();
        
-       double getPosition();
+       double getPosition(); 
+       double getVelocity();
 
        void setSetpoint(double setpoint);   
 
@@ -100,7 +100,8 @@ class RunElevator : public Command<Elevator> {
 
 
 class FrontRunElevatorSetpoint : public Command<DummySystem>{  
-   private:  
+   private:   
+   
      static const double STACK_HEIGHT; //Height of half a pin
      
      int stacks;   
@@ -112,11 +113,11 @@ class FrontRunElevatorSetpoint : public Command<DummySystem>{
    public:
 
      static CommandInterface* getCommand(double stacks){ 
-      return new FrontRunElevatorSetpoint(stacks, 6 * 25.4); 
-     }  
+      return getCommand(stacks, 6 * 25.4);
+     }
 
-     static CommandInterface* getCommand(double stacks, double offset){ 
-      return new FrontRunElevatorSetpoint(stacks, offset); 
+     static CommandInterface* getCommand(double stacks, double goalOffset){ 
+      return new FrontRunElevatorSetpoint(stacks, goalOffset);
      }
 
      FrontRunElevatorSetpoint(double stackHeight, double goalOffset):

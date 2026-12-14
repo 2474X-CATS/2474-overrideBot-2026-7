@@ -53,7 +53,8 @@ class Odometry : public DataStream {
 
        void calibratePerspective();
 
-       bool initialized = false;
+       bool initialized = false; 
+       bool distCapped = false;
 
        static const double INERTIAL_WHEEL_RADIUS;   
        static const double ANG_ROT_DIST_FROM_CENTER;
@@ -82,10 +83,6 @@ class Odometry : public DataStream {
        //-------------------------------------------------------- 
 
        void generateReckoningTranslations(double& xTrans, double& yTrans, double delta); 
-      
-       //-------------------------------------------------------- 
-        
-       void resetOffGoal(int goal, double& xPos, double& yPos);
 
        //-------------------------------------------------------- 
        void deriveSimpleTranslations(double& xTrans, double &yTrans, double forwardDist, double strafeDist, double heading); 

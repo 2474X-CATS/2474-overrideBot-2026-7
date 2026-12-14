@@ -1,38 +1,39 @@
 #include "commands.h" 
 
-void ModifyRobotState::start(){ 
-    return;
-} 
 
 void ModifyRobotState::periodic(){ 
     Telemetry::inst.placeValueAt<bool>(entryVal, modDirectory, modName); 
     ran = true;
 } 
 
-void ModifyRobotState::end(){ 
-    return;
-} 
 
 bool ModifyRobotState::isOver(){ 
     return ran;
-}
+} 
+
+//------------------------------------------------------------------------------------- 
+
+void SetSuperState::periodic(){ 
+    Telemetry::inst.placeValueAt<int>(state, "ss_manager", "position"); 
+    ran = true;
+} 
+
+
+bool SetSuperState::isOver(){ 
+    return ran;
+} 
 
 //-------------------------------------------------------------------------- 
 
-void WaitUntil::start(){ 
-    return;
-}
-
-void WaitUntil::periodic(){ 
-    return;
-}
-
-void WaitUntil::end(){ 
-    return;
-} 
-
 bool WaitUntil::isOver(){ 
     return Telemetry::inst.getValueAt<bool>(directory, name) == desiredBool; 
+}  
+
+//-------------------------------------------------------------------------- 
+
+bool WaitUntilValue::isOver(){
+    double currentVal = Telemetry::inst.getValueAt<double>(directory, name); 
+    return ((currentVal - comparisonValue) * transform) > 0;
 }
 
 //--------------------------------------------------------------------------
@@ -41,16 +42,8 @@ void WaitFor::start(){
     startingTimestamp = Brain.Timer.time(); 
 } 
 
-void WaitFor::periodic(){ 
-    return; 
-}
-
 bool WaitFor::isOver(){ 
     return Brain.Timer.time() - startingTimestamp > duration;
-} 
-
-void WaitFor::end(){ 
-    return; 
 } 
 
 //-------------------------------------------------------------------------------------- 
@@ -69,7 +62,7 @@ bool WaitForSSState::isOver(){
 
 void WaitForSSState::end(){ 
     return; 
-}  
+}   
 
 //-------------------------------------------------------------------------------------- 
 
@@ -100,44 +93,16 @@ void ResetPose::end(){
     return;
 }
 
-
-//--------------------------------------------------------------------------------------  
-
-void ResetFromGoal::start(){  
-   startTime = Brain.Timer.time();
-}
-
-void ResetFromGoal::periodic(){ 
-    drivebaseRef.manualDrive(2,0); //A bit of meshing (but not a significnt amount) 
-    if (Brain.Timer.time() - startTime >= 200 && !Telemetry::inst.getValueAt<bool>("odometry", "proxy_reset_triggered")){ 
-      Telemetry::inst.placeValueAt<bool>(true, "odometry", "proxy_reset_triggered");
-      Telemetry::inst.placeValueAt<int>(g, "odometry", "goal_index");  
-      switched = true;
-    }
-}
-
-bool ResetFromGoal::isOver(){ 
-    return !Telemetry::inst.getValueAt<bool>("odometry", "proxy_reset_triggered") && switched;
-}
-
-void ResetFromGoal::end(){ 
-    return;
-}
-
 //-------------------------------------------------------------------------------------- 
 
 
-CommandInterface* Score(){ 
-    return RaceCommandGroup::makeGroup( 
-              { 
-                SequentialCommandGroup::makeGroup( 
-                 { 
-                  ModifyRobotState::getCommand("ss_manager", "macro_requested", true), 
-                  WaitUntil::getCommand("ss_manager", "task_completed", true)  
-                 } 
-                ),
-                //WaitForSSState::getCommand(SuperStructurePosition::MATCHLOADING)
-              }
+CommandInterface* Score(){  
+    return SequentialCommandGroup::makeGroup( 
+            {  
+             WaitUntil::getCommand("odometry", "tipsy", false),
+             ModifyRobotState::getCommand("ss_manager", "macro_requested", true), 
+             WaitUntil::getCommand("ss_manager", "task_completed", true)  
+            }
            );
 }   
 
@@ -150,25 +115,29 @@ CommandInterface* WaitForToggle(){
 } 
 
 CommandInterface* DriveIntoElement(CommandInterface* driveComm){ 
+    
     return SequentialCommandGroup::makeGroup( 
-        { 
-           ModifyRobotState::getCommand("claw", "auto_clamp_enabled", true),
+        {  
+           SetSuperState::getCommand(SuperStructurePosition::STANDING),
+           //ModifyRobotState::getCommand("claw", "auto_clamp_enabled", true),
            RaceCommandGroup::makeGroup( 
             { 
-             driveComm, 
-             WaitForSSState::getCommand(SuperStructurePosition::PRIMED)
+             driveComm,
+             WaitForSSState::getCommand(SuperStructurePosition::PRIMED)  
             }
            ),
-           ModifyRobotState::getCommand("claw", "auto_clamp_enabled", false), 
-           ModifyRobotState::getCommand("claw", "clamped", true)
+           //ModifyRobotState::getCommand("claw", "auto_clamp_enabled", false),  
+           SetSuperState::getCommand(SuperStructurePosition::MATCHLOADING),
+           WaitFor::getCommand(350), 
+           SetSuperState::getCommand(SuperStructurePosition::PRIMED),
         }
-    );
+    ); 
+    
 } 
 
 CommandInterface* DriveIntoGoal(CommandInterface* driveComm, int timeout){ 
     return SequentialCommandGroup::makeGroup( 
-        { 
-            //WaitUntil::getCommand("odometry", "obstructed", false),  
+        {  
             RaceCommandGroup::makeGroup( 
             { 
               driveComm, 
@@ -182,10 +151,37 @@ CommandInterface* DriveIntoGoal(CommandInterface* driveComm, int timeout){
             )
         }
     ); 
-} 
+}  
 
-CommandInterface* DriveIntoGoal(CommandInterface* driveComm){ 
-    return DriveIntoGoal(driveComm, 1200);
+CommandInterface* DriveIntoMatchloader(CommandInterface* driveComm, CommandInterface* followUp){ 
+    return SequentialCommandGroup::makeGroup( 
+        { 
+           SetSuperState::getCommand(SuperStructurePosition::MATCHLOADING),
+           RaceCommandGroup::makeGroup( 
+            {
+               driveComm,
+               WaitUntil::getCommand("claw", "in_possession", true)
+            }
+           ),
+           followUp, 
+           WaitFor::getCommand(150),
+           SetSuperState::getCommand(SuperStructurePosition::PRIMED),
+        }
+    );
+}
+
+CommandInterface* Snip(CommandInterface* driveComm, double minVelocity){ 
+  return RaceCommandGroup::makeGroup( 
+    { 
+        driveComm, 
+        SequentialCommandGroup::makeGroup( 
+            {
+                WaitFor::getCommand(1000),
+                WaitUntilValue::isLessThan("odometry", "velocity_ms", minVelocity)
+            }
+        )
+    }
+  );
 }
 
 CommandInterface* SnapHeading(){ 
@@ -197,18 +193,15 @@ CommandInterface* SnapHeading(){
     );
 }
 
-CommandInterface* Clench(){  
-    return SequentialCommandGroup::makeGroup( 
-        { 
-          ModifyRobotState::getCommand("claw", "clamped", true),
-        }
-    ); 
-}
-
 vector<CommandInterface*> RoutineWrap(vector<CommandInterface*> content){  
   content.insert( 
-     content.begin(),   
-     WaitUntil::getCommand("odometry", "opened", true)
+     content.begin(), 
+     SequentialCommandGroup::makeGroup( 
+        { 
+           WaitUntil::getCommand("odometry", "opened", true)
+          // WaitFor::getCommand(200)
+        }
+     )
   );
   return { 
      ParallelCommandGroup::makeGroup({

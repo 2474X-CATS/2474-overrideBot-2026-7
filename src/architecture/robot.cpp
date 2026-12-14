@@ -12,15 +12,15 @@ Robot::Robot() {
 
 void Robot::initialize()
 {
-  RobotState::initializeState();
-  Subsystem::initSystems();
-  DataStream::initializeAll(); 
+  RobotState::initializeState(); 
+  DataStream::initializeAll();
+  Subsystem::initSystems(); 
 };
 
 void Robot::driverControl(bool odometryEnabled)
 {   
   RobotState::setMode(ControlType::DRIVER);
-  RobotState::manuallyModifyState("in_autonomous", false); //Turn back to false later
+  RobotState::manuallyModifyState("in_autonomous", false); 
   RobotState::manuallyModifyState("inverted", false);
   while (true)
   {
