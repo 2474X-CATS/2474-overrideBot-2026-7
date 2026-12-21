@@ -37,7 +37,7 @@ void Claw::periodic(){
 } 
 
 void Claw::stop(){
-   clamp.set(false); 
+   clamp.set(true); 
 }
 
 bool Claw::sensesObject(){

@@ -52,7 +52,7 @@ vector<Routine> generateRoutinePool(){
   };  
 
   Routine lovejoy; 
-  lovejoy.name = "Lovejoy's Wet Dream"; 
+  lovejoy.name = "Alliance Wall Rush Split"; 
   lovejoy.desc = "3 Yellow pins (preload + both wall stacks on neutral and alliance goals"; 
   lovejoy.autos = {
     alliance_split_right(),
@@ -60,7 +60,7 @@ vector<Routine> generateRoutinePool(){
   }; 
 
   Routine oneWorld; 
-  oneWorld.name = "Elims Wall Rush"; 
+  oneWorld.name = "Elims Wall Rush Accum"; 
   oneWorld.desc = "3 Yellow Pins (preload + both wall stacks on alliance goal)";
   oneWorld.autos = {
      elim_wall_run_right(), 
@@ -100,28 +100,34 @@ vector<Routine> generateRoutinePool(){
 
 vector<CommandInterface*> three_pin_alliance_right(){ 
   return RoutineWrap( 
-         {
-         //ResetPose::getCommand({ResetFace::LEFT, ResetFace::RIGHT, ResetFace::BACK}),  
-         WaitForToggle(),
-         FrontRunElevatorSetpoint::getCommand(0), 
-         DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 2, TILE_SIZE_MM, false, 0)), 
-         Score(), 
-
-         ManualDrive::driveTank(-50, -25, 600),
-         DriveIntoElement(DriveToSetpoint::getCommand(TILE_SIZE_MM * 1.895, TILE_SIZE_MM * 2, RouteType::EUCLIDEAN, -50)), 
-         FrontRunElevatorSetpoint::getCommand(1),  
-         DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 1.9, TILE_SIZE_MM, false, 0)), 
-         Score(), 
-
-         ManualDrive::driveTank(-50, -25, 600),
-         DriveIntoElement(DriveToSetpoint::getCommand(TILE_SIZE_MM * 1.045, TILE_SIZE_MM, RouteType::EUCLIDEAN, -50)),
-         FrontRunElevatorSetpoint::getCommand(2.5),
-         WaitFor::getCommand(300),
-         DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 2, TILE_SIZE_MM * 0.9, false, 0)), 
-         Score(),  
+         { 
+          
+          ResetPose::getCommand({ResetFace::LEFT, ResetFace::RIGHT, ResetFace::BACK}),  
+          WaitForToggle(),
+          FrontRunElevatorSetpoint::getCommand(0, 5 * 25.4),  
+          DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 1.9, TILE_SIZE_MM, false, 0)), 
+          Score(), 
+          ResetPose::getCommand({ResetFace::BACK}),
+          
+          
+          ManualDrive::driveTank(-50, -25, 600),
+          DriveIntoElement(DriveToSetpoint::getCommand(TILE_SIZE_MM * 1.825, TILE_SIZE_MM * 2, RouteType::EUCLIDEAN, -50)), 
+          FrontRunElevatorSetpoint::getCommand(0, 9 * 25.4),  
+          DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 2, TILE_SIZE_MM, false, -50)), 
+          Score(),  
+          
+         
+          /*
+          ManualDrive::driveTank(-50, -25, 600),
+          DriveIntoElement(DriveToSetpoint::getCommand(TILE_SIZE_MM * 1.045, TILE_SIZE_MM, RouteType::EUCLIDEAN, -50)),
+          FrontRunElevatorSetpoint::getCommand(2.5),
+          WaitFor::getCommand(300),
+          DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 2, TILE_SIZE_MM * 0.9, false, 0)), 
+          Score(),  
     
-         ManualDrive::driveArcade(-50, -50, 600),  
-         TurnToHeading::getCommand(180)
+          ManualDrive::driveArcade(-50, -50, 600),  
+          TurnToHeading::getCommand(180) 
+         */
  
        }
     );
@@ -136,6 +142,7 @@ vector<CommandInterface*> three_pin_alliance_left(){
          DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 4, TILE_SIZE_MM, false, 0)),
          Score(),  
          ResetPose::getCommand({ResetFace::RIGHT}),
+         
          
          ManualDrive::driveTank(-25, -50, 600),
          DriveIntoElement(DriveToSetpoint::getCommand(TILE_SIZE_MM * 4.235, TILE_SIZE_MM * 2, RouteType::EUCLIDEAN, 50)),  

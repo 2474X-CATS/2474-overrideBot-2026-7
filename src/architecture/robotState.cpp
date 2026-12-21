@@ -40,10 +40,10 @@ void RobotState::initializeState()
            (EntrySet){"fall", EntryType::BOOL},
            (EntrySet){"transmit_std", EntryType::BOOL},
            (EntrySet){"field_type_is_vex", EntryType::BOOL}, // True = VEX, False = RECF 
-           (EntrySet){"starting_left", EntryType::BOOL},    
+           (EntrySet){"starting_left", EntryType::BOOL},  
+           (EntrySet){"front_toggle", EntryType::BOOL}, 
            (EntrySet){"toggle", EntryType::BOOL}, 
-           (EntrySet){"opening", EntryType::BOOL},  
-           (EntrySet){"scooping", EntryType::BOOL},
+           (EntrySet){"clamp", EntryType::BOOL},
            (EntrySet){"multistack", EntryType::BOOL},
            (EntrySet){"k_multi", EntryType::BOOL}
        });
@@ -54,14 +54,11 @@ void RobotState::updateRegular()
 { 
    manuallyModifyState("rise", Controller1.ButtonR2.pressing()); 
    manuallyModifyState("fall", Controller1.ButtonR1.pressing());   
-   manuallyModifyState("toggle", Controller1.ButtonY.pressing());  
+   manuallyModifyState("toggle", Controller1.ButtonY.pressing());    
    
-   manuallyModifyState("scooping", Controller1.ButtonL2.pressing());
-   manuallyModifyState("opening", Controller1.ButtonDown.pressing());  
+   manuallyModifyState("front_toggle", Controller1.ButtonRight.pressing());
    
-   if (getStateOf("scooping") && getStateOf("opening")){ 
-      manuallyModifyState("opening", false);
-   } 
+   manuallyModifyState("clamp", Controller1.ButtonL2.pressing());
 
    if (Controller1.ButtonA.pressing() && !getStateOf("field_type_is_vex")){ 
       manuallyModifyState("k_multi", true);
@@ -69,9 +66,8 @@ void RobotState::updateRegular()
       manuallyModifyState("k_multi", false);  
       manuallyModifyState("multistack", !getStateOf("multistack")); 
    }   
- 
 
-   manuallyModifyState("transmit_std", Controller1.ButtonB.pressing());  
+   manuallyModifyState("transmit_std", Controller1.ButtonB.pressing() || Controller1.ButtonDown.pressing() );  
 
 };
 

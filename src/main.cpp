@@ -123,13 +123,14 @@ int main()
   
   //--------------------SUBSYSTEM CREATION-----------------   
 
-  Odometry odom = Odometry(); 
-  Drivebase drive = Drivebase();
+    
+  Drivebase drive = Drivebase();  
+  Odometry odom = Odometry();
   SuperSystem ss = SuperSystem();
-  Claw claw = Claw();
-  Elevator elevator = Elevator();
+  Claw claw = Claw(); 
+  Elevator elevator = Elevator(); 
   Toggle toggle = Toggle();
-  Blocker blocker = Blocker();
+  Blocker blocker = Blocker();  
   
   robot.initialize(); 
   //thread g = thread(runGraphics); 
@@ -138,12 +139,20 @@ int main()
   //-------------------RUN PROTOCOLS HERE-------------------  
   
   //testDrive();  
-  //RobotState::manuallyModifyState("is_team_color_blue", true);  
+  RobotState::manuallyModifyState("starting_left", false);   
+  RobotState::manuallyModifyState("is_team_color_blue", false); 
   //testDrive();   
   
   //startCommandMatch();  
-  startSkills();  
-  //testDrive();
+  //startSkills();
+  //testDrive(); 
+  testDrive();  
+
+  
+   
+ 
+
+
  
   
  

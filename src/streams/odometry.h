@@ -49,7 +49,7 @@ class Odometry : public DataStream {
        double lastStrafePos = 0; 
        double lastHeading;  
 
-       int stillStamp = -1; 
+       //int stillStamp = -1; 
 
        //void calibratePerspective();
 
@@ -61,13 +61,14 @@ class Odometry : public DataStream {
        static const double GOAL_WIDTH;
        static const double GOAL_CLEARANCE_MM;   
 
-       static const double INERTIAL_ANGLE_CONSTANT; 
+       static const double INERTIAL_ANGLE_CONSTANT;  
+  
        double INITIAL_ROTATION;
 
        static const double OFFSET_COR_X; 
        static const double OFFSET_COR_Y; 
 
-       static Location* locations[];    
+       static Location* locations[];
 
        //static Odometry* obj;
        

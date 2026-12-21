@@ -134,7 +134,8 @@ CommandInterface* DriveIntoElement(CommandInterface* driveComm){
 
 CommandInterface* DriveIntoGoal(CommandInterface* driveComm, int timeout){ 
     return SequentialCommandGroup::makeGroup( 
-        {  
+        {   
+            WaitUntil::getCommand("odometry", "obstructed", false),
             RaceCommandGroup::makeGroup( 
             { 
               driveComm,
@@ -198,8 +199,7 @@ vector<CommandInterface*> RoutineWrap(vector<CommandInterface*> content){
      content.begin(), 
      SequentialCommandGroup::makeGroup( 
         { 
-           WaitUntil::getCommand("odometry", "opened", true), 
-           ResetPose::getCommand({ResetFace::BACK, ResetFace::RIGHT, ResetFace::LEFT}) 
+           WaitUntil::getCommand("odometry", "opened", true)
         }
      )
   );

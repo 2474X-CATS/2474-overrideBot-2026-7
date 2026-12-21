@@ -7,7 +7,7 @@ const double Elevator::MAX_HEIGHT = (40 * 25.4);
 const double Elevator::PRIMING_SPEED = 12;
 const int Elevator::MACRO_DURATION = 250;
 
-const double Elevator::SPOOL_DIAMETER = Elevator::MAX_HEIGHT / (4.34/*2.08*/ * M_PI);
+const double Elevator::SPOOL_DIAMETER = Elevator::MAX_HEIGHT / (2 * M_PI);
 
 Elevator& Elevator::getObject(){
   return *globalPtr;
@@ -35,7 +35,6 @@ Elevator::Elevator() :
     };
 
 void Elevator::init(){
-
     lifterTL.setStopping(vex::brakeType::hold);  
     lifterBL.setStopping(vex::brakeType::hold);  
     lifterTR.setStopping(vex::brakeType::hold);   
@@ -43,8 +42,8 @@ void Elevator::init(){
     rot.setPosition(0, vex::rotationUnits::rev); 
     
     PIDConstants elevPID; 
-    elevPID.P = 0.025;
-    elevPID.I = 4.75;
+    elevPID.P = 0.075;
+    elevPID.I = 6;
     elevPID.D = 0.001;
     elevPID.iLimit = 1;
     elevPID.errorTolerance = 2.5;
@@ -75,7 +74,7 @@ void Elevator::move(double output){
 void Elevator::periodic(){
    double elevatorOutput = 0;
    if (poached){
-      if (Brain.Timer.time() - poachTimestamp > 100){ 
+      if (Brain.Timer.time() - poachTimestamp > 250){ 
          poached = false;
       }
    } else if (get<bool>("poach_requested")){ 
@@ -141,8 +140,7 @@ void Elevator::updateAuto(){
 void Elevator::updateTelemetry(){   
     set<double>("percentage_extended", rot.position(vex::rotationUnits::rev) / 2.22);
     set<bool>("stuck", (get<double>("percentage_extended") > 0.75) && getVelocity() < 100);  
-  
-    Brain.Screen.printAt(20, 120, "Percent: %.2f", get<double>("percentage_extended")); 
+    //Brain.Screen.printAt(20, 120, "Percent: %.2f", get<double>("percentage_extended")); 
     if (RobotState::getStateOf("in_autonomous")){ 
       updateAuto();
     } else {
