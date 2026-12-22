@@ -31,17 +31,17 @@ Drivebase::Drivebase(bool usingTendy): //Change ports to fit pushback bot
 Subsystem(
    "drivebase",
    {
-    (EntrySet){"is_on", EntryType::BOOL}
+    (EntrySet){"is_on", EntryType::BOOL}, 
+    (EntrySet){"left_position", EntryType::DOUBLE}, 
+    (EntrySet){"right_position", EntryType::DOUBLE}
    }
 ), 
-
 leftFront(vex::motor(vex::PORT1, true)), //17  
 leftMid(vex::motor(vex::PORT2)),
 leftBack(vex::motor(vex::PORT3, true)), //18 true     
 rightFront(vex::motor(vex::PORT4, true)), //20 true 
 rightMid(vex::motor(vex::PORT5)), //19  
 rightBack(vex::motor(vex::PORT6, true)),
-
 leftMotors(leftFront, leftBack, leftMid), 
 rightMotors(rightFront, rightBack, rightMid)
 {   
@@ -50,7 +50,9 @@ rightMotors(rightFront, rightBack, rightMid)
 
 void Drivebase::init(){ 
   leftMotors.setStopping(vex::brakeType::brake);  
-  rightMotors.setStopping(vex::brakeType::brake);
+  rightMotors.setStopping(vex::brakeType::brake); 
+  leftMotors.setPosition(0, vex::rotationUnits::rev); 
+  rightMotors.setPosition(0, vex::rotationUnits::rev);
 }
 
 Drivebase& Drivebase::getObject(){
@@ -61,14 +63,19 @@ void Drivebase::periodic(){
   arcadeDrive(RobotState::getAxisState(AxisType::M_LEFT_VERTICAL), RobotState::getAxisState(AxisType::M_RIGHT_HORIZONTAL));    
 }
 
-void Drivebase::updateTelemetry(){     
+void Drivebase::updateTelemetry(){    
+
+  set<double>("left_position", leftMotors.position(vex::rotationUnits::rev) * WHEEL_RADIUS_MM * 2 * M_PI);
+  set<double>("right_position", rightMotors.position(vex::rotationUnits::rev) * WHEEL_RADIUS_MM * 2 * M_PI); 
+
   if (!RobotState::getStateOf("in_autonomous")){  
      DRIVE_SENSITIVITY = 1 - (0.5 * Telemetry::inst.getValueAt<double>("elevator", "percentage_extended")); 
      TURN_SENSITIVITY = 1 - (0.5 * Telemetry::inst.getValueAt<double>("elevator", "percentage_extended"));
   } else { 
-     DRIVE_SENSITIVITY = 1; 
+     DRIVE_SENSITIVITY = 1;
      TURN_SENSITIVITY = 1; 
-  } 
+  }
+
 }
 
 void Drivebase::stop(){ 

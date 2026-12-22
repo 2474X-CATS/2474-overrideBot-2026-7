@@ -1,17 +1,16 @@
+/*
 #include "odometry.h" 
 #include "../utilities/functools.h" 
 
 const double Odometry::INERTIAL_WHEEL_RADIUS = 25.4; 
-//const double Odometry::ANG_ROT_DIST_FROM_CENTER = 2.880412 * 25.4; //
+
 const double Odometry::GOAL_WIDTH = 6 * 25.4; 
 const double Odometry::GOAL_CLEARANCE_MM = 125;
 
 const double Odometry::OFFSET_COR_X = 0;
-const double Odometry::OFFSET_COR_Y = 0; //0.25 * 25.4;
+const double Odometry::OFFSET_COR_Y = 0; 
 
 const double Odometry::INERTIAL_ANGLE_CONSTANT = 7200/7172.04; 
-
-//const Odometry* Odometry::obj = nullptr;
 
 Location* Odometry::locations[13] = { 
    new Location(
@@ -88,8 +87,7 @@ Location* Odometry::getLocation(int index){
 Odometry::Odometry(bool usingTendy):
     DataStream(
       "odometry",
-       {  
-           //(EntrySet){"starting_left", EntryType::BOOL},
+       { 
            (EntrySet){"x_position_mm", EntryType::DOUBLE},
            (EntrySet){"y_position_mm", EntryType::DOUBLE},
            (EntrySet){"tip_x_position_mm", EntryType::DOUBLE},
@@ -98,7 +96,6 @@ Odometry::Odometry(bool usingTendy):
            (EntrySet){"velocity_ms", EntryType::DOUBLE},  
            (EntrySet){"immediate_distance", EntryType::DOUBLE},
            (EntrySet){"oriented_c", EntryType::BOOL},
-           //(EntrySet){"forward_acceleration", EntryType::DOUBLE}, 
            (EntrySet){"obstructed", EntryType::BOOL},  
            (EntrySet){"dr_reset_triggered", EntryType::BOOL},  
            (EntrySet){"ang_reset_triggered", EntryType::BOOL}, 
@@ -135,7 +132,6 @@ Odometry::Odometry():
            (EntrySet){"velocity_ms", EntryType::DOUBLE},  
            (EntrySet){"immediate_distance", EntryType::DOUBLE},
            (EntrySet){"oriented_c", EntryType::BOOL},
-           //(EntrySet){"forward_acceleration", EntryType::DOUBLE}, 
            (EntrySet){"obstructed", EntryType::BOOL},
            (EntrySet){"dr_reset_triggered", EntryType::BOOL},  
            (EntrySet){"ang_reset_triggered", EntryType::BOOL}, 
@@ -157,7 +153,7 @@ Odometry::Odometry():
     rightDist(vex::distance(vex::PORT4)), 
     backDist(vex::distance(vex::PORT21))
     {
-       set<bool>("oriented_c", true);
+       set<bool>("oriented_c", true); 
        INITIAL_ROTATION = 90;
     };
 
@@ -170,21 +166,24 @@ void Odometry::init(){
     vex::this_thread::yield();
    }
    gyro.setRotation(0, vex::rotationUnits::deg);
+   
    lastFwdPos = linRot.position(vex::rotationUnits::rev);
    lastStrafePos = angRot.position(vex::rotationUnits::rev);
    lastHeading = INITIAL_ROTATION; 
-   set<double>("heading_deg", INITIAL_ROTATION);
+   
+   heading = INITIAL_ROTATION;
+   set<double>("heading_deg", INITIAL_ROTATION);  
+   
+   //-------------------------------------- 
+
+   set<bool>("factor_left", true); 
+   set<bool>("factor_right", true); 
+   set<bool>("factor_back", true);  
+
+   laserCalibrate(xCenterOfRot, yCenterOfRot);  
 }
 
 double Odometry::getHeading(){  
-  /*
-  double heading = gyro.heading(vex::rotationUnits::deg);  
-  if (get<bool>("oriented_c")){ 
-      heading = flipOrientation(heading); 
-  } 
-  heading = angleSum(heading, INITIAL_ROTATION);  
-  */
-
   double heading = fmod((gyro.rotation(vex::rotationUnits::deg) * INERTIAL_ANGLE_CONSTANT) + (get<bool>("oriented_c") ? -INITIAL_ROTATION : INITIAL_ROTATION) - 180, 360);  
   if (heading < 0){
     heading += 360;
@@ -284,8 +283,6 @@ void Odometry::refreshData(){
       set<bool>("cemented", fabs(get<double>("velocity_ms")) < 150 && get<bool>("obstructed"));
       set<bool>("tipsy", fabs(gyro.gyroRate(vex::axisType::yaxis, vex::velocityUnits::dps)) > 5);
 
-      //Brain.Screen.printAt(20, 200, "Rotations: %.2f", gyro.rotation(vex::rotationUnits::deg)); 
-      //Brain.Screen.printAt(20, 180, "Heading: %.2f", getHeading());
       xCenterOfRot += xTrans;
       yCenterOfRot += yTrans;
 
@@ -470,3 +467,4 @@ void Odometry::findTranslations(double& xCoords, double& yCoords, int& xCount, i
    Brain.Screen.newLine(); 
 }
 
+*/

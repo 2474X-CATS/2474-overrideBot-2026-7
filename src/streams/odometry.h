@@ -2,7 +2,14 @@
 #define __ODOM_H__ 
 
 #include "../architecture/dataStream.h"  
-#include "../utilities/location.h"  
+#include "../utilities/location.h"   
+
+#define EIGEN_MAX_CPP_VER 11 
+
+#undef __ARM_NEON__
+#undef __ARM_NEON
+
+#include <Eigen/Dense>
 
 
 typedef enum { 
@@ -41,27 +48,50 @@ class Odometry : public DataStream {
        void init() override; // Sets up sensors for data-collection 
 
     private:
+       
+       static const double INERTIAL_WHEEL_RADIUS;
+       static const double GOAL_WIDTH;
+       static const double GOAL_CLEARANCE_MM; 
+       static const double TRACK_WIDTH_MM;
+       static const double INERTIAL_ANGLE_CONSTANT;  
+
+       //===============----STATES----=================== 
 
        double xCenterOfRot;
-       double yCenterOfRot; 
+       double yCenterOfRot;  
+       double heading; 
 
        double lastFwdPos = 0;
-       double lastStrafePos = 0; 
-       double lastHeading;  
+       double lastStrafePos = 0;  
 
-       //int stillStamp = -1; 
+       //----------------------------------------------- 
 
-       //void calibratePerspective();
+       Eigen::Vector3d robotPose; 
+       Eigen::Matrix3d robotUncertainty; 
+       Eigen::Matrix3d defaultProcessNoise; 
+
+       //-------------------------------- 
+
+       void initializeState(); //Set initial pose and sets the initial state covariance 
+       void initializeProcessNoise();   
+
+       //=============----PREDICTION----==================
+        
+       Eigen::Matrix3d deriveAdaptiveQU(); 
+
+       Eigen::Matrix3d getStateJacobian(double relXDelta, double relYDelta, double prevTheta);
+       
+       Eigen::Matrix3d getInputJacobianLinear(double theta); 
+       Eigen::Matrix3d getInputJacobianArc(double fwdDisp, double strDisp, double theta, double thetaTrans);
+
+       Eigen::Matrix3d getProcessNoise(Eigen::Matrix3d inpJacobian, Eigen::Matrix3d rawProcessNoise); 
+
+       getPredictedState(Eigen::Vector3d& prediction, Eigen::Matrix3d stateCov);  
+       
+       //===========================================================================
 
        bool initialized = false; 
-       bool distCapped = false;
-
-       static const double INERTIAL_WHEEL_RADIUS;   
-       //static const double ANG_ROT_DIST_FROM_CENTER;
-       static const double GOAL_WIDTH;
-       static const double GOAL_CLEARANCE_MM;   
-
-       static const double INERTIAL_ANGLE_CONSTANT;  
+       bool distCapped = false; 
   
        double INITIAL_ROTATION;
 
@@ -70,11 +100,11 @@ class Odometry : public DataStream {
 
        static Location* locations[];
 
-       //static Odometry* obj;
-       
        double getApplicableWallHeading(double currentHeading); 
       
-       //------------------------------------------------------- 
+       //-------------------------------------------------------  
+
+       double getInertialHeading();
       
        double getStrafeTrans(); //Side to side Displacement (make up for drift)
 
@@ -100,7 +130,6 @@ class Odometry : public DataStream {
 
        void snapHeading();
 
-       double getHeading();
        
        vex::inertial gyro; 
        vex::rotation linRot;   
