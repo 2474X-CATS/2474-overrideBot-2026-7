@@ -27,3 +27,15 @@ double flipOrientation(double angle){
 double angleBetweenPts(double x1, double y1, double x2, double y2){ 
   return toDegrees(atan2(y2 - y1, x2 - x1) + (2 * M_PI)); 
 }
+
+double sec(double theta){ 
+   return 1.0 / cos(theta);
+} 
+
+double csc(double theta){ 
+   return 1.0 / sin(theta);
+} 
+
+double cot(double theta){ 
+   return 1.0 / tan(theta);
+}

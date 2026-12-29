@@ -86,21 +86,38 @@ int runGraphics(){
   error.directory = "graph_data"; 
   error.name = "error";
   error.label = "err";
-
+ 
+  
   DataSupplier setpoint;
   setpoint.directory = "graph_data"; 
   setpoint.name = "setpoint";
   setpoint.label = "goal";
+  */  
+
+  DataSupplier xRes;
+  xRes.directory = "graph_data"; 
+  xRes.name = "x_residual";
+  xRes.label = "XR"; 
+
+  DataSupplier yRes;
+  yRes.directory = "graph_data"; 
+  yRes.name = "y_residual";
+  yRes.label = "YR"; 
+
+  DataSupplier wallDiff; 
+  wallDiff.directory = "graph_data"; 
+  wallDiff.name = "candidate_diff"; 
+  wallDiff.label = "wall_diff"; 
+
 
   Graph g = Graph(
     "Tuning Graph",
-    { 
-      error, setpoint
+    {
+      xRes, yRes
     }
   );
-  */
-
-  Dashboard d = Dashboard(); 
+  
+  //Dashboard d = Dashboard(); 
   Sprite::frameLoop(); 
   return 0; 
 }
@@ -115,7 +132,10 @@ int main()
     "graph_data",
     { 
       (EntrySet){"error", EntryType::DOUBLE}, 
-      (EntrySet){"setpoint", EntryType::DOUBLE}
+      (EntrySet){"setpoint", EntryType::DOUBLE},
+      (EntrySet){"x_residual", EntryType::DOUBLE}, 
+      (EntrySet){"y_residual", EntryType::DOUBLE}, 
+      (EntrySet){"candidate_diff", EntryType::DOUBLE}
     }
   );
 
@@ -139,41 +159,43 @@ int main()
   //-------------------RUN PROTOCOLS HERE-------------------  
   
   //testDrive();  
-  RobotState::manuallyModifyState("starting_left", false);   
-  RobotState::manuallyModifyState("is_team_color_blue", false); 
+  RobotState::manuallyModifyState("starting_left", true);   
+  RobotState::manuallyModifyState("is_team_color_blue", true); 
   //testDrive();   
   
   //startCommandMatch();  
-  //startSkills();
-  //testDrive(); 
-  testDrive();    
-
-  
-
-  
-   
- 
-
-
- 
-  
- 
+  //startSkills(); 
   
   
+  testAuto(  
+    alliance_split_left()
+    /*
+    RoutineWrap( 
+      { 
+        MoveToPoint::getCommand(TILE_SIZE_MM * 3, TILE_SIZE_MM * 2, false, 0), 
+        MoveToPoint::getCommand(TILE_SIZE_MM * 4, TILE_SIZE_MM * 2, false, 0),  
+        MoveToPoint::getCommand(TILE_SIZE_MM * 5.5, TILE_SIZE_MM * 1, false, 0), 
+        MoveToPoint::getCommand(TILE_SIZE_MM * 5.75, TILE_SIZE_MM * 3, false, 0), 
+        MoveToPoint::getCommand(TILE_SIZE_MM * 3, TILE_SIZE_MM * 3, false, 250), 
+        MoveToPoint::getCommand(TILE_SIZE_MM * 4, TILE_SIZE_MM * 4, false, 0), 
+        MoveToPoint::getCommand(TILE_SIZE_MM * 3, TILE_SIZE_MM * 5, false, 0), 
+        MoveToPoint::getCommand(TILE_SIZE_MM * 1, TILE_SIZE_MM * 5, false, 0), 
+        MoveToPoint::getCommand(TILE_SIZE_MM * 1, TILE_SIZE_MM * 2, false, 0), 
+        MoveToPoint::getCommand(TILE_SIZE_MM * 3, TILE_SIZE_MM * 2, false, 0),  
+        MoveToPoint::getCommand(TILE_SIZE_MM * 4, TILE_SIZE_MM * 2, false, 0),  
+        MoveToPoint::getCommand(TILE_SIZE_MM * 5.5, TILE_SIZE_MM * 1, false, 0), 
+        MoveToPoint::getCommand(TILE_SIZE_MM * 5.75, TILE_SIZE_MM * 3, false, 0), 
+        MoveToPoint::getCommand(TILE_SIZE_MM * 3, TILE_SIZE_MM * 3, false, 250), 
+        MoveToPoint::getCommand(TILE_SIZE_MM * 4, TILE_SIZE_MM * 4, false, 0), 
+        MoveToPoint::getCommand(TILE_SIZE_MM * 3, TILE_SIZE_MM * 5, false, 0), 
+        MoveToPoint::getCommand(TILE_SIZE_MM * 1, TILE_SIZE_MM * 5, false, 0), 
+        MoveToPoint::getCommand(TILE_SIZE_MM * 1, TILE_SIZE_MM * 2, false, 0), 
+        MoveToPoint::getCommand(TILE_SIZE_MM * 3, TILE_SIZE_MM * 2, false, 0)
+      } 
+    ) 
+      */
+  );  
   
- 
-
-  
-
   
   
-  
- 
-  
-  
-  
-  
-  
- 
-
 } 

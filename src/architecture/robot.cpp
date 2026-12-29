@@ -13,8 +13,8 @@ Robot::Robot() {
 void Robot::initialize()
 {
   RobotState::initializeState(); 
+  Subsystem::initSystems();  
   DataStream::initializeAll();
-  Subsystem::initSystems(); 
 };
 
 void Robot::driverControl(bool odometryEnabled)

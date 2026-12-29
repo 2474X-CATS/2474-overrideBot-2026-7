@@ -3,11 +3,11 @@
 
 Elevator* Elevator::globalPtr = nullptr;
 
-const double Elevator::MAX_HEIGHT = (40 * 25.4); 
+const double Elevator::MAX_HEIGHT = (42 * 25.4); 
 const double Elevator::PRIMING_SPEED = 12;
 const int Elevator::MACRO_DURATION = 250;
 
-const double Elevator::SPOOL_DIAMETER = Elevator::MAX_HEIGHT / (2 * M_PI);
+const double Elevator::SPOOL_DIAMETER = Elevator::MAX_HEIGHT / (1.98 * M_PI);
 
 Elevator& Elevator::getObject(){
   return *globalPtr;
@@ -42,11 +42,11 @@ void Elevator::init(){
     rot.setPosition(0, vex::rotationUnits::rev); 
     
     PIDConstants elevPID; 
-    elevPID.P = 0.075;
+    elevPID.P = 0.025;
     elevPID.I = 6;
     elevPID.D = 0.001;
     elevPID.iLimit = 1;
-    elevPID.errorTolerance = 2.5;
+    elevPID.errorTolerance = 10;
     elevPID.maximumOutput = 12;
     
     currentSetpoint = 0;
@@ -90,7 +90,7 @@ void Elevator::periodic(){
      //Telemetry::inst.placeValueAt<double>(getPosition(), "graph_data", "error"); 
      elevatorOutput = controller->calculate(getPosition(), Brain.Timer.time()); 
    } else if (currentState == ElevatorState::E_HOLDING){ 
-     if (RobotState::getStateOf("in_autonomous")){ 
+     if (RobotState::getStateOf("in_autonomous") && !Telemetry::inst.getValueAt<bool>("toggle", "auto_spin_enabled")){ 
       if (currentSetpoint <= 0){ 
          elevatorOutput = -12;
       }

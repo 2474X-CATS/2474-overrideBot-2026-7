@@ -13,5 +13,8 @@ extern double flipOrientation(double angle);
 
 extern double angleBetweenPts(double x1, double y1, double x2, double y2);
 
+extern double sec(double theta); 
+extern double csc(double theta); 
+extern double cot(double theta); 
 
 #endif

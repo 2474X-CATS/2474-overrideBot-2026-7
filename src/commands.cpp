@@ -141,9 +141,8 @@ CommandInterface* DriveIntoGoal(CommandInterface* driveComm, int timeout){
               driveComm,
               SequentialCommandGroup::makeGroup( 
                  { 
-                    WaitFor::getCommand(timeout),  
-                    WaitUntil::getCommand("odometry", "cemented", true),
-                    WaitUntil::getCommand("odometry", "obstructed", false)
+                    WaitFor::getCommand(timeout),    
+                    WaitUntil::getCommand("odometry", "cemented", true)
                  }
               )
             }

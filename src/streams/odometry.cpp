@@ -165,13 +165,12 @@ void Odometry::init(){
    while (gyro.isCalibrating()){
     vex::this_thread::yield();
    }
-   gyro.setRotation(0, vex::rotationUnits::deg);
+   gyro.setHeading(90, vex::rotationUnits::deg);
    
    lastFwdPos = linRot.position(vex::rotationUnits::rev);
    lastStrafePos = angRot.position(vex::rotationUnits::rev);
-   lastHeading = INITIAL_ROTATION; 
-   
-   heading = INITIAL_ROTATION;
+   lastHeading = 90; 
+
    set<double>("heading_deg", INITIAL_ROTATION);  
    
    //-------------------------------------- 
@@ -203,8 +202,8 @@ double Odometry::getProcessedHeading(){
   return heading; 
 }
 
-double Odometry::getTheta(){ 
-  double currentHeading = getHeading();
+double Odometry::getThetaTrans(){ 
+  double currentHeading = getInertialHeading();
   double trans = angleDifference(currentHeading, lastHeading);
   lastHeading = currentHeading;
   return trans;
@@ -239,11 +238,11 @@ void Odometry::deriveArcTranslations(double& xTrans, double& yTrans, double forw
     double rFwd = forwardDist / thetaTrans;
     double rStr = strafeDist / thetaTrans;
     
-    double xTransFwd = rFwd * sin(thetaTrans); 
-    double yTransFwd = rFwd * (1 - cos(thetaTrans));  
+    double yTransFwd = rFwd * sin(thetaTrans); 
+    double xTransFwd = -rFwd * (1 - cos(thetaTrans));  
 
-    double xTransStr = rStr * (1 - cos(thetaTrans)); 
-    double yTransStr = rStr * sin(thetaTrans);  
+    double yTransStr = rStr * (1 - cos(thetaTrans)); 
+    double xTransStr = rStr * sin(thetaTrans);  
     
     double relX = xTransFwd + xTransStr; 
     double relY = yTransFwd + yTransStr;

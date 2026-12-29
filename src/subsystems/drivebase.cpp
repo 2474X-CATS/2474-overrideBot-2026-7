@@ -4,7 +4,7 @@
 Drivebase* Drivebase::globalPtr = nullptr; 
 
 const double Drivebase::MAX_RPM = 450; 
-const double Drivebase::WHEEL_RADIUS_MM = 2.75 / 2 * 25.4;
+const double Drivebase::WHEEL_RADIUS_MM = (2.75 / 2) * 25.4;
 
 const double Drivebase::TRACK_WIDTH_MM = ROBOT_WIDTH_MM - (2 * 2 * 25.4); 
 
@@ -12,7 +12,10 @@ Drivebase::Drivebase():
 Subsystem( 
    "drivebase", 
    { 
-    (EntrySet){"is_on", EntryType::BOOL}
+    (EntrySet){"is_on", EntryType::BOOL}, 
+    (EntrySet){"left_position", EntryType::DOUBLE}, 
+    (EntrySet){"right_position", EntryType::DOUBLE},
+    (EntrySet){"angular_trans", EntryType::DOUBLE}
    }
 ),  
 leftFront(vex::motor(vex::PORT18)), //20 true    
@@ -24,7 +27,9 @@ rightBack(vex::motor(vex::PORT17)), //18 true
 leftMotors(leftFront, leftBack, leftMid), 
 rightMotors(rightFront, rightBack, rightMid)
 {
-  globalPtr = this;
+  globalPtr = this; 
+  set<double>("left_position", 0); 
+  set<double>("right_position", 0);
 };
 
 Drivebase::Drivebase(bool usingTendy): //Change ports to fit pushback bot
@@ -63,10 +68,17 @@ void Drivebase::periodic(){
   arcadeDrive(RobotState::getAxisState(AxisType::M_LEFT_VERTICAL), RobotState::getAxisState(AxisType::M_RIGHT_HORIZONTAL));    
 }
 
-void Drivebase::updateTelemetry(){    
+void Drivebase::updateTelemetry(){     
+   
+  double leftPosition = -leftMotors.position(vex::rotationUnits::rev); 
+  double rightPosition = rightMotors.position(vex::rotationUnits::rev); 
 
-  set<double>("left_position", leftMotors.position(vex::rotationUnits::rev) * WHEEL_RADIUS_MM * 2 * M_PI);
-  set<double>("right_position", rightMotors.position(vex::rotationUnits::rev) * WHEEL_RADIUS_MM * 2 * M_PI); 
+  double baseRotation = (rightPosition - get<double>("right_position")) - (leftPosition - get<double>("left_position")) / 2.0; 
+  
+  set<double>("angular_trans", baseRotation / (36.5/20) * 2 * M_PI);  
+  //Brain.Screen.printAt(20, 120, "Angular Velocity: %.2f", toDegrees(get<double>("angular_trans")) / (20.0 / 1000.0));
+  set<double>("left_position", leftPosition);
+  set<double>("right_position", rightPosition); 
 
   if (!RobotState::getStateOf("in_autonomous")){  
      DRIVE_SENSITIVITY = 1 - (0.5 * Telemetry::inst.getValueAt<double>("elevator", "percentage_extended")); 
@@ -126,9 +138,9 @@ void DriveForward::start(){
     pidConstants.errorTolerance = pidConstants.I / pidConstants.P;
     
     PIDConstants straightenConstants;
-    straightenConstants.P = TurnToHeading::PID_CONSTANTS_KP; //STRAIGHTEN_PID_KP; 
-    straightenConstants.I = TurnToHeading::PID_CONSTANTS_KI; //STRAIGHTEN_PID_KI; 
-    straightenConstants.D = TurnToHeading::PID_CONSTANTS_KD; //STRAIGHTEN_PID_KD; 
+    straightenConstants.P = 0;//TurnToHeading::PID_CONSTANTS_KP; //STRAIGHTEN_PID_KP; 
+    straightenConstants.I = TurnToHeading::PID_CONSTANTS_KI * 1.25; //STRAIGHTEN_PID_KI; 
+    straightenConstants.D = 0;//TurnToHeading::PID_CONSTANTS_KD; //STRAIGHTEN_PID_KD; 
     straightenConstants.iLimit = 1;//2.35 * 2;
     straightenConstants.maximumOutput = 12;
 
@@ -147,7 +159,7 @@ void DriveForward::periodic(){
     Telemetry::inst.placeValueAt<double>(distTraveled, "graph_data", "error"); 
 
     double speed = controller->calculate(distTraveled, Brain.Timer.time()) * copysign(1, distance); 
-    double turnCorrection = 0;//straightener->calculate(angleDifference(getAnchorAngle(), Telemetry::inst.getValueAt<double>("odometry", "heading_deg")), Brain.Timer.time());
+    double turnCorrection = straightener->calculate(angleDifference(getAnchorAngle(), Telemetry::inst.getValueAt<double>("odometry", "heading_deg")), Brain.Timer.time());
     drivebaseRef.manualDrive(speed, turnCorrection);
 }
 
@@ -174,7 +186,7 @@ void DriveForward::setDistance(double dist){
 
 const double TurnToHeading::PID_CONSTANTS_KI = 2.5;//0.5; //0.01;//0.110;
 const double TurnToHeading::PID_CONSTANTS_KP = (12.0 - TurnToHeading::PID_CONSTANTS_KI)/75;//12.0/75;
-const double TurnToHeading::PID_CONSTANTS_KD = 0.01875;//0.00875;//0.01;
+const double TurnToHeading::PID_CONSTANTS_KD = 0.025;//0.00875;//0.01;
 
 void TurnToHeading::start(){ 
    PIDConstants pidConstants;
@@ -184,7 +196,7 @@ void TurnToHeading::start(){
    pidConstants.D = PID_CONSTANTS_KD; 
    pidConstants.maximumOutput = 12;
    pidConstants.iLimit = 1;
-   pidConstants.errorTolerance = 0.5; 
+   pidConstants.errorTolerance = 0.25; 
 
    controller = new pidcontroller(pidConstants, 0); 
    controller->setLastTimestamp(Brain.Timer.time());   
