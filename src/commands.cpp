@@ -160,12 +160,19 @@ CommandInterface* DriveIntoMatchloader(CommandInterface* driveComm, CommandInter
         { 
            RaceCommandGroup::makeGroup( 
             {
-               driveComm,
-               WaitUntil::getCommand("claw", "in_possession", true)
+               driveComm,  
+               SequentialCommandGroup::makeGroup( 
+                  {   
+                    WaitFor::getCommand(500),
+                    WaitUntil::getCommand("odometry", "cemented", true),
+                    WaitUntil::getCommand("claw", "in_possession", true),
+                  }
+               )  
             }
            ),
-           followUp,
-           SetSuperState::getCommand(SuperStructurePosition::PRIMED),
+           SetSuperState::getCommand(SuperStructurePosition::PRIMED), 
+           WaitFor::getCommand(150),
+           followUp
         }
     );
 }

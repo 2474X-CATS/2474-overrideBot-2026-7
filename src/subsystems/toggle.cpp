@@ -52,11 +52,11 @@ int Toggle::findFastCode(){
   if (heading >= 45 && heading < 135){ 
     quadrant = 0;
   } else if (heading >= 135 && heading < 225){ 
-    quadrant = leftFast;
+    quadrant = rightFast;
   } else if (heading >= 225 && heading < 315){ 
     quadrant = -1;
   } else { 
-    quadrant = rightFast;
+    quadrant = leftFast;
   } 
   return quadrant;
 }

@@ -2,7 +2,7 @@
 
 Claw* Claw::globalPtr = nullptr; 
 
-const double Claw::MAXIMUM_TOLERABLE_DISTANCE = 70; 
+const double Claw::MAXIMUM_TOLERABLE_DISTANCE = 100; 
 const int Claw::SCORE_DELAY_MILLIS = 0;
 const double Claw::MIN_CLEARANCE = 100;
 
@@ -40,12 +40,20 @@ void Claw::stop(){
    clamp.set(true); 
 }
 
-bool Claw::sensesObject(){
-    return objectDetector.objectDistance(vex::distanceUnits::mm) < MAXIMUM_TOLERABLE_DISTANCE;
+bool Claw::sensesObject(){ 
+    double tolerableThreshold = MAXIMUM_TOLERABLE_DISTANCE; 
+    if (RobotState::getStateOf("focus_mode")){ 
+      tolerableThreshold *= 0.65;
+    }
+    return objectDetector.objectDistance(vex::distanceUnits::mm) < tolerableThreshold;
 }
 
-void Claw::updateDrivercontrol(){ 
-   set<bool>("clamped", RobotState::getStateOf("clamp"));  
+void Claw::updateDrivercontrol(){   
+   if (RobotState::getStateOf("focus_mode")){ 
+      set<bool>("clamped", get<bool>("clamped") || get<bool>("in_possession"));
+   } else { 
+      set<bool>("clamped", RobotState::getStateOf("clamp")); 
+   } 
 } 
 
 void Claw::updateAuto(){

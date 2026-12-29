@@ -71,7 +71,8 @@ void Elevator::move(double output){
   lifterBL.spin(vex::directionType::fwd, output, vex::voltageUnits::volt); 
 } 
 
-void Elevator::periodic(){
+void Elevator::periodic(){ 
+   SuperStructurePosition pos = static_cast<SuperStructurePosition>(Telemetry::inst.getValueAt<int>("ss_manager", "position"));
    double elevatorOutput = 0;
    if (poached){
       if (Brain.Timer.time() - poachTimestamp > 250){ 
@@ -90,7 +91,7 @@ void Elevator::periodic(){
      //Telemetry::inst.placeValueAt<double>(getPosition(), "graph_data", "error"); 
      elevatorOutput = controller->calculate(getPosition(), Brain.Timer.time()); 
    } else if (currentState == ElevatorState::E_HOLDING){ 
-     if (RobotState::getStateOf("in_autonomous") && !Telemetry::inst.getValueAt<bool>("toggle", "auto_spin_enabled")){ 
+     if (RobotState::getStateOf("in_autonomous") && pos == SuperStructurePosition::IDLE){ 
       if (currentSetpoint <= 0){ 
          elevatorOutput = -12;
       }

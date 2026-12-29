@@ -87,7 +87,6 @@ void Drivebase::updateTelemetry(){
      DRIVE_SENSITIVITY = 1;
      TURN_SENSITIVITY = 1; 
   }
-
 }
 
 void Drivebase::stop(){ 
@@ -139,7 +138,7 @@ void DriveForward::start(){
     
     PIDConstants straightenConstants;
     straightenConstants.P = 0;//TurnToHeading::PID_CONSTANTS_KP; //STRAIGHTEN_PID_KP; 
-    straightenConstants.I = TurnToHeading::PID_CONSTANTS_KI * 1.25; //STRAIGHTEN_PID_KI; 
+    straightenConstants.I = TurnToHeading::PID_CONSTANTS_KI * 1; //STRAIGHTEN_PID_KI; 
     straightenConstants.D = 0;//TurnToHeading::PID_CONSTANTS_KD; //STRAIGHTEN_PID_KD; 
     straightenConstants.iLimit = 1;//2.35 * 2;
     straightenConstants.maximumOutput = 12;
@@ -159,7 +158,8 @@ void DriveForward::periodic(){
     Telemetry::inst.placeValueAt<double>(distTraveled, "graph_data", "error"); 
 
     double speed = controller->calculate(distTraveled, Brain.Timer.time()) * copysign(1, distance); 
-    double turnCorrection = straightener->calculate(angleDifference(getAnchorAngle(), Telemetry::inst.getValueAt<double>("odometry", "heading_deg")), Brain.Timer.time());
+    double turnCorrection = straightener->calculate(angleDifference(getAnchorAngle(), Telemetry::inst.getValueAt<double>("odometry", "heading_deg")), Brain.Timer.time()); 
+    turnCorrection *= (fabs(speed) / 12.0);
     drivebaseRef.manualDrive(speed, turnCorrection);
 }
 
@@ -186,7 +186,7 @@ void DriveForward::setDistance(double dist){
 
 const double TurnToHeading::PID_CONSTANTS_KI = 2.5;//0.5; //0.01;//0.110;
 const double TurnToHeading::PID_CONSTANTS_KP = (12.0 - TurnToHeading::PID_CONSTANTS_KI)/75;//12.0/75;
-const double TurnToHeading::PID_CONSTANTS_KD = 0.025;//0.00875;//0.01;
+const double TurnToHeading::PID_CONSTANTS_KD = 0.02;//0.00875;//0.01;
 
 void TurnToHeading::start(){ 
    PIDConstants pidConstants;

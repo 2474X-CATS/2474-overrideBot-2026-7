@@ -45,7 +45,9 @@ void RobotState::initializeState()
            (EntrySet){"toggle", EntryType::BOOL}, 
            (EntrySet){"clamp", EntryType::BOOL},
            (EntrySet){"multistack", EntryType::BOOL},
-           (EntrySet){"k_multi", EntryType::BOOL}
+           (EntrySet){"k_multi", EntryType::BOOL}, 
+           (EntrySet){"in_skills", EntryType::BOOL}, 
+           (EntrySet){"focus_mode", EntryType::BOOL}
        });
    manuallyModifyState("field_type_is_vex", true);  
 }
@@ -59,6 +61,7 @@ void RobotState::updateRegular()
    manuallyModifyState("front_toggle", Controller1.ButtonRight.pressing());
    
    manuallyModifyState("clamp", Controller1.ButtonL2.pressing());
+   manuallyModifyState("focus_mode", Controller1.ButtonL1.pressing());
 
    if (Controller1.ButtonA.pressing() && !getStateOf("field_type_is_vex")){ 
       manuallyModifyState("k_multi", true);

@@ -73,7 +73,8 @@ void startCommandMatch()
 
 void startSkills(){ 
    RobotState::manuallyModifyState("is_team_color_blue", false); 
-   RobotState::manuallyModifyState("starting_left", true);
+   RobotState::manuallyModifyState("starting_left", true); 
+   RobotState::manuallyModifyState("in_skills", true);
    robot.setAutonomousCommand(RobotState::getStateOf("field_type_is_vex") ? vex_auto_skills() : recf_auto_skills());
    scheduleCallbacks(); 
    drawLogo(false);
@@ -161,40 +162,16 @@ int main()
   //testDrive();  
   RobotState::manuallyModifyState("starting_left", true);   
   RobotState::manuallyModifyState("is_team_color_blue", true); 
-  //testDrive();   
+  testDrive();   
   
   //startCommandMatch();  
   //startSkills(); 
   
-  
+  /*
   testAuto(  
-    alliance_split_left()
-    /*
-    RoutineWrap( 
-      { 
-        MoveToPoint::getCommand(TILE_SIZE_MM * 3, TILE_SIZE_MM * 2, false, 0), 
-        MoveToPoint::getCommand(TILE_SIZE_MM * 4, TILE_SIZE_MM * 2, false, 0),  
-        MoveToPoint::getCommand(TILE_SIZE_MM * 5.5, TILE_SIZE_MM * 1, false, 0), 
-        MoveToPoint::getCommand(TILE_SIZE_MM * 5.75, TILE_SIZE_MM * 3, false, 0), 
-        MoveToPoint::getCommand(TILE_SIZE_MM * 3, TILE_SIZE_MM * 3, false, 250), 
-        MoveToPoint::getCommand(TILE_SIZE_MM * 4, TILE_SIZE_MM * 4, false, 0), 
-        MoveToPoint::getCommand(TILE_SIZE_MM * 3, TILE_SIZE_MM * 5, false, 0), 
-        MoveToPoint::getCommand(TILE_SIZE_MM * 1, TILE_SIZE_MM * 5, false, 0), 
-        MoveToPoint::getCommand(TILE_SIZE_MM * 1, TILE_SIZE_MM * 2, false, 0), 
-        MoveToPoint::getCommand(TILE_SIZE_MM * 3, TILE_SIZE_MM * 2, false, 0),  
-        MoveToPoint::getCommand(TILE_SIZE_MM * 4, TILE_SIZE_MM * 2, false, 0),  
-        MoveToPoint::getCommand(TILE_SIZE_MM * 5.5, TILE_SIZE_MM * 1, false, 0), 
-        MoveToPoint::getCommand(TILE_SIZE_MM * 5.75, TILE_SIZE_MM * 3, false, 0), 
-        MoveToPoint::getCommand(TILE_SIZE_MM * 3, TILE_SIZE_MM * 3, false, 250), 
-        MoveToPoint::getCommand(TILE_SIZE_MM * 4, TILE_SIZE_MM * 4, false, 0), 
-        MoveToPoint::getCommand(TILE_SIZE_MM * 3, TILE_SIZE_MM * 5, false, 0), 
-        MoveToPoint::getCommand(TILE_SIZE_MM * 1, TILE_SIZE_MM * 5, false, 0), 
-        MoveToPoint::getCommand(TILE_SIZE_MM * 1, TILE_SIZE_MM * 2, false, 0), 
-        MoveToPoint::getCommand(TILE_SIZE_MM * 3, TILE_SIZE_MM * 2, false, 0)
-      } 
-    ) 
-      */
-  );  
+    vex_auto_skills()
+  );   
+  */
   
   
   

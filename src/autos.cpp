@@ -113,7 +113,6 @@ vector<CommandInterface*> three_pin_alliance_right(){
           DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 2, TILE_SIZE_MM, false, -150)), 
           Score(),  
           
-         
           ManualDrive::driveTank(-50, -25, 600),
           DriveIntoElement(DriveToSetpoint::getCommand(TILE_SIZE_MM * 1, TILE_SIZE_MM * 0.75, RouteType::EUCLIDEAN, -50)),
           FrontRunElevatorSetpoint::getCommand(0, 19 * 25.4),
@@ -151,10 +150,92 @@ vector<CommandInterface*> three_pin_alliance_left(){
          ModifyRobotState::getCommand("robot_state", "inverted", true),
          MoveToPoint::getCommand(TILE_SIZE_MM * 5.5, TILE_SIZE_MM, true, 0),
          TurnToHeading::getCommand(90)  
-         
 
          }); 
 }   
+
+
+vector<CommandInterface*> alliance_split_left(){ 
+  return RoutineWrap(  
+      {    
+       WaitForToggle(),
+       FrontRunElevatorSetpoint::getCommand(0, 7 * 25.4),  
+       DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 4, TILE_SIZE_MM, false, -50)), 
+       Score(),  
+
+       ManualDrive::driveArcade(-50, 0, 250),   
+       
+       TurnToHeading::getCommand(325), 
+       ManualDrive::driveArcade(50, 0, 250),  
+       ManualDrive::driveTank(100, 10, 300),  
+       ManualDrive::driveArcade(50, 0, 250),
+       Clench(), 
+       FrontRunElevatorSetpoint::getCommand(0, 12 * 25.4),
+      
+       
+       TurnToHeading::getCommand(320),
+       DriveForward::getCommand(-TILE_SIZE_MM * 0.75), 
+       DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 4, TILE_SIZE_MM * 0.9, false, -150)), 
+       Score(), 
+
+       ModifyRobotState::getCommand("robot_state", "inverted", true), 
+       ManualDrive::driveArcade(50, 0, 250), 
+       DriveToSetpoint::getCommand(TILE_SIZE_MM * 2.45, TILE_SIZE_MM * 0.75, RouteType::EUCLIDEAN, 0),  
+       ModifyRobotState::getCommand("robot_state", "inverted", false),
+       TurnToHeading::getCommand(220), 
+       ManualDrive::driveArcade(50, 0, 500),  
+       ManualDrive::driveTank(10, 100, 300),  
+       ManualDrive::driveArcade(50, 0, 250),
+       Clench(),   
+       FrontRunElevatorSetpoint::getCommand(0, 15 * 25.4),
+       TurnToHeading::getCommand(215), 
+       DriveForward::getCommand(-TILE_SIZE_MM * 0.75), 
+       DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 2, TILE_SIZE_MM * 0.9, false, -150)), 
+       Score()
+      }
+    );
+} 
+
+vector<CommandInterface*> elim_wall_run_left(){ 
+  return RoutineWrap(  
+      {    
+       WaitForToggle(),
+       FrontRunElevatorSetpoint::getCommand(0, 7 * 25.4),  
+       DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 4, TILE_SIZE_MM, false, -50)), 
+       Score(),  
+
+       ManualDrive::driveArcade(-50, 0, 250),   
+       
+       TurnToHeading::getCommand(325), 
+       ManualDrive::driveArcade(50, 0, 250),  
+       ManualDrive::driveTank(100, 10, 300),  
+       ManualDrive::driveArcade(50, 0, 250),
+       Clench(), 
+       FrontRunElevatorSetpoint::getCommand(0, 12 * 25.4),
+      
+       
+       TurnToHeading::getCommand(320),
+       DriveForward::getCommand(-TILE_SIZE_MM * 0.75), 
+       DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 4, TILE_SIZE_MM * 0.9, false, -150)), 
+       Score(), 
+
+       ModifyRobotState::getCommand("robot_state", "inverted", true), 
+       ManualDrive::driveArcade(50, 0, 250), 
+       DriveToSetpoint::getCommand(TILE_SIZE_MM * 2.45, TILE_SIZE_MM * 0.75, RouteType::EUCLIDEAN, 0),  
+       ModifyRobotState::getCommand("robot_state", "inverted", false),
+       TurnToHeading::getCommand(220), 
+       ManualDrive::driveArcade(50, 0, 500),  
+       ManualDrive::driveTank(10, 100, 300),  
+       ManualDrive::driveArcade(50, 0, 250),
+       Clench(),   
+       FrontRunElevatorSetpoint::getCommand(0, 15 * 25.4),
+       TurnToHeading::getCommand(215), 
+       DriveForward::getCommand(-TILE_SIZE_MM * 0.75), 
+       DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 4, TILE_SIZE_MM * 0.9, false, -50)), 
+       Score()
+      }
+    );
+}
 
 vector<CommandInterface*> alliance_split_right(){ 
   return RoutineWrap(  
@@ -194,112 +275,6 @@ vector<CommandInterface*> alliance_split_right(){
       }
     );
 } 
-
-vector<CommandInterface*> alliance_split_left(){ 
-  return RoutineWrap(  
-      {    
-       WaitForToggle(),
-       FrontRunElevatorSetpoint::getCommand(0, 7 * 25.4),  
-       DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 4, TILE_SIZE_MM, false, -50)), 
-       Score(),  
-
-       ManualDrive::driveArcade(-50, 0, 250),   
-       
-       TurnToHeading::getCommand(325), 
-       ManualDrive::driveArcade(50, 0, 250),  
-       ManualDrive::driveTank(100, 10, 300),  
-       ManualDrive::driveArcade(50, 0, 250),
-       Clench(), 
-       FrontRunElevatorSetpoint::getCommand(0, 12 * 25.4),
-      
-       
-       TurnToHeading::getCommand(320),
-       DriveForward::getCommand(-TILE_SIZE_MM * 0.75), 
-       DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 4, TILE_SIZE_MM * 0.9, false, -150)), 
-       Score(), 
-
-       ModifyRobotState::getCommand("robot_state", "inverted", true), 
-       ManualDrive::driveArcade(50, 0, 250), 
-       MoveToPoint::getCommand(TILE_SIZE_MM * 2.65, TILE_SIZE_MM * 0.75, true, 0),  
-       ModifyRobotState::getCommand("robot_state", "inverted", false),
-       TurnToHeading::getCommand(230), 
-       ManualDrive::driveArcade(50, 0, 500),  
-       ManualDrive::driveTank(10, 100, 300),  
-       ManualDrive::driveArcade(50, 0, 250),
-       Clench(),   
-       FrontRunElevatorSetpoint::getCommand(0, 14 * 25.4),
-       TurnToHeading::getCommand(215), 
-       DriveForward::getCommand(-TILE_SIZE_MM * 0.75), 
-       DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 2, TILE_SIZE_MM * 0.9, false, -150)), 
-       Score()
-       /*
-       ManualDrive::driveTank(60, 0, 300), 
-       
-       
-       TurnToHeading::getCommand(335), 
-       ManualDrive::driveArcade(-50,0, 600),  
-       FrontRunElevatorSetpoint::getCommand(1), 
-       DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 4, TILE_SIZE_MM * 0.9, false, -100), 500),  
-       Score(),   
-       
-       ManualDrive::driveArcade(-50,0,250),   
-       ModifyRobotState::getCommand("robot_state", "inverted", true),
-       DriveToSetpoint::getCommand(TILE_SIZE_MM * 2.5, TILE_SIZE_MM * 0.4, RouteType::EUCLIDEAN, 150), 
-       ModifyRobotState::getCommand("robot_state", "inverted", false),   
-       
- 
-       TurnToHeading::getCommand(200),  
-       ManualDrive::driveArcade(60, -25, 300), 
-       ManualDrive::driveTank(0, 60, 400),  
-       
-       TurnToHeading::getCommand(195), 
-       ManualDrive::driveArcade(-60,0, 600), 
-       FrontRunElevatorSetpoint::getCommand(2.5),
-       DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 2, TILE_SIZE_MM * 0.65, false, -100))     
-       */
-      }
-    );
-} 
-
-vector<CommandInterface*> elim_wall_run_left(){ 
-  return RoutineWrap(  
-      {    
-       //ResetPose::getCommand({ResetFace::LEFT, ResetFace::RIGHT, ResetFace::BACK}),
-       WaitForToggle(),
-       FrontRunElevatorSetpoint::getCommand(0),  
-       DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 4, TILE_SIZE_MM, false, -150)), 
-       Score(),
-
-       ManualDrive::driveArcade(-50, 0, 300),  
-       TurnToHeading::getCommand(345), 
-       ManualDrive::driveArcade(50, 25, 500), 
-       ManualDrive::driveTank(60, 0, 300), 
-       //Clench()
-
-       TurnToHeading::getCommand(335), 
-       ManualDrive::driveArcade(-50,0, 600),  
-       FrontRunElevatorSetpoint::getCommand(1), 
-       DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 4, TILE_SIZE_MM * 0.9, false, -100), 500),  
-       Score(),   
-       
-       ManualDrive::driveArcade(-50,0,250),   
-       ModifyRobotState::getCommand("robot_state", "inverted", true),
-       DriveToSetpoint::getCommand(TILE_SIZE_MM * 2.5, TILE_SIZE_MM * 0.4, RouteType::EUCLIDEAN, 150), 
-       ModifyRobotState::getCommand("robot_state", "inverted", false),   
-       
- 
-       TurnToHeading::getCommand(200),  
-       ManualDrive::driveArcade(60, -25, 300), 
-       ManualDrive::driveTank(0, 60, 400),  
-       //Clench()
-       TurnToHeading::getCommand(195), 
-       ManualDrive::driveArcade(-60,0, 600), 
-       FrontRunElevatorSetpoint::getCommand(2.5),
-       DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 4, TILE_SIZE_MM * 0.6, false, -100))  
-
-      }
-    );
-}
 
 vector<CommandInterface*> elim_wall_run_right(){ 
   return RoutineWrap(  
@@ -446,140 +421,107 @@ vector<CommandInterface*> toggle_right(){
 } 
 
 vector<CommandInterface*> vex_auto_skills(){ 
-  return RoutineWrap({       
+  return RoutineWrap({   
 
-         ResetPose::getCommand({ResetFace::LEFT, ResetFace::RIGHT, ResetFace::BACK}),    
-         WaitForToggle(),
-         FrontRunElevatorSetpoint::getCommand(0, 3 * 25.4), 
-         AlignWithAxis::getCommand(TILE_SIZE_MM, AlignmentAxis::VERT),  
-         DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 4, TILE_SIZE_MM, false, 0)),
-         Score(),   
-         WaitFor::getCommand(333),
-         ResetPose::getCommand({ResetFace::RIGHT}),
-         
+         WaitForToggle(), 
+         FrontRunElevatorSetpoint::getCommand(0, 5 * 25.4),    
+         AlignWithAxis::getCommand(TILE_SIZE_MM, AlignmentAxis::VERT),
+         DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 4, TILE_SIZE_MM * 0.95, false, -50)),
+         Score(), 
+        
          ManualDrive::driveTank(-25, -50, 600),
-         DriveIntoElement(DriveToSetpoint::getCommand(TILE_SIZE_MM * 4.235, TILE_SIZE_MM * 2, RouteType::EUCLIDEAN, 50)),  
-         FrontRunElevatorSetpoint::getCommand(0, 5 * 25.4),
-         DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 4.1, TILE_SIZE_MM, false, 25)), 
+         DriveIntoElement(DriveToSetpoint::getCommand(TILE_SIZE_MM * 4.2785, TILE_SIZE_MM * 2, RouteType::EUCLIDEAN, 50)),  
+         FrontRunElevatorSetpoint::getCommand(0, 12 * 25.4),
+         DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 4, TILE_SIZE_MM, false, -150)), 
          Score(), 
          
          ManualDrive::driveTank(-25, -50, 600),
-         DriveIntoElement(DriveToSetpoint::getCommand(TILE_SIZE_MM * 4.85, TILE_SIZE_MM, RouteType::EUCLIDEAN, -150)),
-         FrontRunElevatorSetpoint::getCommand(0, 9 * 25.4),
-         DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 4, TILE_SIZE_MM * 0.9, false, 50)), 
+         DriveIntoElement(DriveToSetpoint::getCommand(TILE_SIZE_MM * 5, TILE_SIZE_MM * 0.725, RouteType::EUCLIDEAN, 50)),
+         FrontRunElevatorSetpoint::getCommand(0, 19 * 25.4),
+         DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 4, TILE_SIZE_MM * 0.95, false, -25)), 
+         Score(),  
+         
+         ManualDrive::driveArcade(-50, 0, 200),
+         ModifyRobotState::getCommand("robot_state", "inverted", true),
+         MoveToPoint::getCommand(TILE_SIZE_MM * 5.5, TILE_SIZE_MM, true, 0), 
+         ModifyRobotState::getCommand("robot_state", "inverted", false),
+         
+         ///--------------------------------------------
+        
+         DriveIntoMatchloader( 
+          MoveToPoint::getCommand(TILE_SIZE_MM * 5.5, 0, false, -125), 
+          AlignWithAxis::getCommand(TILE_SIZE_MM, AlignmentAxis::VERT)
+         ),
+         FrontRunElevatorSetpoint::getCommand(0, 27 * 25.4), 
+         DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 4, TILE_SIZE_MM * 0.9, false, -50)), 
+         Score(),
+         AlignWithAxis::getCommand(TILE_SIZE_MM * 5.5, AlignmentAxis::HORI), 
+      
+         DriveIntoMatchloader( 
+          MoveToPoint::getCommand(TILE_SIZE_MM * 5.5, 0, false, -125), 
+          AlignWithAxis::getCommand(TILE_SIZE_MM, AlignmentAxis::VERT)
+         ),
+         FrontRunElevatorSetpoint::getCommand(0, 34 * 25.4), 
+         DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 4, TILE_SIZE_MM * 0.9, false, -50)), 
+         Score(),   
+         
+          ///--------------------------------------------  
+
+         AlignWithAxis::getCommand(TILE_SIZE_MM * 5.5, AlignmentAxis::HORI),
+         DriveIntoMatchloader( 
+          MoveToPoint::getCommand(TILE_SIZE_MM * 5.5, 0, false, -75), 
+          AlignWithAxis::getCommand(TILE_SIZE_MM * 1.35, AlignmentAxis::VERT)
+         ),
+         FrontRunElevatorSetpoint::getCommand(0, 5 * 25.4),
+         DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 5, TILE_SIZE_MM * 2, false, -50)), 
+         Score(),
+
+           
+         AlignWithAxis::getCommand(TILE_SIZE_MM * 5.55, AlignmentAxis::HORI),
+         DriveIntoMatchloader( 
+          MoveToPoint::getCommand(TILE_SIZE_MM * 5.5, 0, false, -75), 
+          AlignWithAxis::getCommand(TILE_SIZE_MM * 1.5, AlignmentAxis::VERT)
+         ),
+         FrontRunElevatorSetpoint::getCommand(0, 12 * 25.4),
+         DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 5, TILE_SIZE_MM * 2, false, -50)), 
          Score(),  
 
-         
-         //-------------------------------------------------------------------------------------------
-         
-         ResetPose::getCommand({ResetFace::BACK, ResetFace::LEFT}), 
-         AlignWithAxis::getCommand(TILE_SIZE_MM * 5.5, AlignmentAxis::HORI),  
+          
+         AlignWithAxis::getCommand(TILE_SIZE_MM * 5.55, AlignmentAxis::HORI),
          DriveIntoMatchloader( 
-          MoveToPoint::getCommand(TILE_SIZE_MM * 5.45, 0, false, 75), 
-          AlignWithAxis::getCommand(TILE_SIZE_MM, AlignmentAxis::VERT) 
-         ),  
-         ResetPose::getCommand({ResetFace::LEFT}),
-         FrontRunElevatorSetpoint::getCommand(0, 12.5 * 25.4),
-         DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 4, TILE_SIZE_MM * 0.9, false, -30)),
-         Score(), 
-         
-         
-         ResetPose::getCommand({ResetFace::BACK, ResetFace::LEFT}), 
-         AlignWithAxis::getCommand(TILE_SIZE_MM * 5.5, AlignmentAxis::HORI),  
-         DriveIntoMatchloader( 
-          MoveToPoint::getCommand(TILE_SIZE_MM * 5.45, 0, false, 75), 
-          AlignWithAxis::getCommand(TILE_SIZE_MM, AlignmentAxis::VERT) 
+          MoveToPoint::getCommand(TILE_SIZE_MM * 5.5, 0, false, -75), 
+          AlignWithAxis::getCommand(TILE_SIZE_MM * 1.5, AlignmentAxis::VERT)
          ),
-         ResetPose::getCommand({ResetFace::LEFT}),
-         FrontRunElevatorSetpoint::getCommand(0, 18 * 25.4),
-         DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 4, TILE_SIZE_MM * 0.9, false, 0)),
-         Score(),
-
-         //--------------------------------------------------------------------------------- 
-         
-         
-         ResetPose::getCommand({ResetFace::BACK, ResetFace::LEFT}), 
-         AlignWithAxis::getCommand(TILE_SIZE_MM * 5.5, AlignmentAxis::HORI),  
-         DriveIntoMatchloader( 
-          MoveToPoint::getCommand(TILE_SIZE_MM * 5.5, 0, false, 175),
-          AlignWithAxis::getCommand(TILE_SIZE_MM * 1, AlignmentAxis::VERT) 
-         ),
-         ResetPose::getCommand({ResetFace::LEFT}), 
-         ModifyRobotState::getCommand("robot_state", "inverted", true),
-         MoveToPoint::getCommand(TILE_SIZE_MM * 5.1, TILE_SIZE_MM * 1, true, 0), 
-         ModifyRobotState::getCommand("robot_state", "inverted", false), 
-         FrontRunElevatorSetpoint::getCommand(0, 3 * 25.4),
-         DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 5.1, TILE_SIZE_MM * 2, false, -75)),
-         Score(),
-         WaitFor::getCommand(333),
-         
-         
-         ResetPose::getCommand({ResetFace::BACK}), 
-         //AlignWithAxis::getCommand(TILE_SIZE_MM * 5.4, AlignmentAxis::HORI),   
-         ManualDrive::driveArcade(-50, 0, 200),  
-         MoveToPoint::getCommand(TILE_SIZE_MM * 5.6, TILE_SIZE_MM, false, 0),
-         DriveIntoMatchloader(
-          MoveToPoint::getCommand(TILE_SIZE_MM * 5.6, 0, false, 100),
-          AlignWithAxis::getCommand(TILE_SIZE_MM * 1, AlignmentAxis::VERT) 
-         ),
-         ResetPose::getCommand({ResetFace::LEFT}),
-         ModifyRobotState::getCommand("robot_state", "inverted", true),
-         MoveToPoint::getCommand(TILE_SIZE_MM * 5.1, TILE_SIZE_MM * 1, true, 0), 
-         ModifyRobotState::getCommand("robot_state", "inverted", false), 
-         FrontRunElevatorSetpoint::getCommand(0, 5 * 25.4),
-         DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 5.1, TILE_SIZE_MM * 2, false, -50)),
+         FrontRunElevatorSetpoint::getCommand(0, 19 * 25.4),
+         DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 5, TILE_SIZE_MM * 2, false, -50)), 
          Score(), 
 
-         ResetPose::getCommand({ResetFace::BACK}), 
-         //AlignWithAxis::getCommand(TILE_SIZE_MM * 5.4, AlignmentAxis::HORI),   
-         ManualDrive::driveArcade(-50, 0, 200),  
-         MoveToPoint::getCommand(TILE_SIZE_MM * 5.6, TILE_SIZE_MM, false, 0),
+        
+         AlignWithAxis::getCommand(TILE_SIZE_MM * 5.55, AlignmentAxis::HORI),
          DriveIntoMatchloader( 
-          MoveToPoint::getCommand(TILE_SIZE_MM * 5.6, 0, false, 100),
-          AlignWithAxis::getCommand(TILE_SIZE_MM * 1, AlignmentAxis::VERT) 
-         ),      
-         ResetPose::getCommand({ResetFace::LEFT}),
-         ModifyRobotState::getCommand("robot_state", "inverted", true),
-         MoveToPoint::getCommand(TILE_SIZE_MM * 5.1, TILE_SIZE_MM * 1, true, 0), 
-         ModifyRobotState::getCommand("robot_state", "inverted", false), 
-         FrontRunElevatorSetpoint::getCommand(0, 9 * 25.4),
-         DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 5.1, TILE_SIZE_MM * 2, false, -50)),
+          MoveToPoint::getCommand(TILE_SIZE_MM * 5.5, 0, false, -75), 
+          AlignWithAxis::getCommand(TILE_SIZE_MM * 1.5, AlignmentAxis::VERT)
+         ),
+         FrontRunElevatorSetpoint::getCommand(0, 27 * 25.4),
+         DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 5, TILE_SIZE_MM * 2, false, -50)), 
          Score(), 
 
-         ResetPose::getCommand({ResetFace::BACK}), 
-         //AlignWithAxis::getCommand(TILE_SIZE_MM * 5.4, AlignmentAxis::HORI),   
-         ManualDrive::driveArcade(-50, 0, 200),  
-         MoveToPoint::getCommand(TILE_SIZE_MM * 5.6, TILE_SIZE_MM, false, 0),
-         DriveIntoMatchloader( 
-          MoveToPoint::getCommand(TILE_SIZE_MM * 5.6, 0, false, 100),
-          AlignWithAxis::getCommand(TILE_SIZE_MM * 1, AlignmentAxis::VERT) 
-         ),      
-         ResetPose::getCommand({ResetFace::LEFT}),
-         ModifyRobotState::getCommand("robot_state", "inverted", true),
-         MoveToPoint::getCommand(TILE_SIZE_MM * 5.1, TILE_SIZE_MM * 1, true, 0), 
-         ModifyRobotState::getCommand("robot_state", "inverted", false), 
-         FrontRunElevatorSetpoint::getCommand(0, 12.5 * 25.4),
-         DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 5.1, TILE_SIZE_MM * 2, false, -50)),
-         Score(),   
 
-         ResetPose::getCommand({ResetFace::BACK}),   
-         ManualDrive::driveArcade(-50, 0, 200),  
-         MoveToPoint::getCommand(TILE_SIZE_MM * 5.6, TILE_SIZE_MM, false, 0),
+         AlignWithAxis::getCommand(TILE_SIZE_MM * 5.55, AlignmentAxis::HORI),
          DriveIntoMatchloader( 
-          MoveToPoint::getCommand(TILE_SIZE_MM * 5.6, 0, false, 100),
-          AlignWithAxis::getCommand(TILE_SIZE_MM * 1, AlignmentAxis::VERT) 
-         ),
-         ResetPose::getCommand({ResetFace::LEFT}), 
-         ModifyRobotState::getCommand("robot_state", "inverted", true),
-         MoveToPoint::getCommand(TILE_SIZE_MM * 5.6, TILE_SIZE_MM * 2.75, true, 0), 
-         ModifyRobotState::getCommand("robot_state", "inverted", false),
-         FrontRunElevatorSetpoint::getCommand(0, 7 * 25.4), 
+          MoveToPoint::getCommand(TILE_SIZE_MM * 5.5, 0, false, -75), 
+          AlignWithAxis::getCommand(TILE_SIZE_MM * 1.2, AlignmentAxis::VERT)
+         ), 
+         ModifyRobotState::getCommand("robot_state", "inverted", true), 
+         MoveToPoint::getCommand(TILE_SIZE_MM * 5.625, TILE_SIZE_MM * 3, true, 0), 
+         ModifyRobotState::getCommand("robot_state", "inverted", false), 
          TurnToHeading::getCommand(180),
-         ManualDrive::driveArcade(-75, 0, 300),
+         ManualDrive::driveArcade(-50, 0, 300),
          WaitForToggle(),
-         DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 3, TILE_SIZE_MM * 2.95, false, -50)), 
-         Score(),
-         WaitFor::getCommand(5000)
+         FrontRunElevatorSetpoint::getCommand(0, 12 * 25.4), 
+         DriveIntoGoal(MoveToPoint::getCommand(TILE_SIZE_MM * 3, TILE_SIZE_MM * 3, false, -50)), 
+         Score()
+      
          });
 }
 
