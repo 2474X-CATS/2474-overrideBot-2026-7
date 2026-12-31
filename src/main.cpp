@@ -160,18 +160,36 @@ int main()
   //-------------------RUN PROTOCOLS HERE-------------------  
   
   //testDrive();  
-  RobotState::manuallyModifyState("starting_left", true);   
-  RobotState::manuallyModifyState("is_team_color_blue", true); 
-  testDrive();   
-  
+  RobotState::manuallyModifyState("starting_left", false);   
+  RobotState::manuallyModifyState("is_team_color_blue", true);  
+  testDrive();
   //startCommandMatch();  
-  //startSkills(); 
+  //startSkills();  
+
+  //testAuto(vex_auto_skills());
   
   /*
   testAuto(  
-    vex_auto_skills()
-  );   
-  */
+   RoutineWrap( 
+    { 
+      MoveToPoint::getCommand(TILE_SIZE_MM * 3, TILE_SIZE_MM * 2, true, 0), 
+      MoveToPoint::getCommand(TILE_SIZE_MM * 4.25, TILE_SIZE_MM * 2, true, 0), 
+      MoveToPoint::getCommand(TILE_SIZE_MM * 5.55, TILE_SIZE_MM * 1, true, 0), 
+      MoveToPoint::getCommand(TILE_SIZE_MM * 5.55, TILE_SIZE_MM * 3, true, 0), 
+      MoveToPoint::getCommand(TILE_SIZE_MM * 3, TILE_SIZE_MM * 3, false, 250), 
+      MoveToPoint::getCommand(TILE_SIZE_MM * 4, TILE_SIZE_MM * 5, true, 0), 
+      MoveToPoint::getCommand(TILE_SIZE_MM * 3, TILE_SIZE_MM * 4, true, 0), 
+      MoveToPoint::getCommand(TILE_SIZE_MM * 1.5, TILE_SIZE_MM * 3, true, 0), 
+      MoveToPoint::getCommand(TILE_SIZE_MM * 2, TILE_SIZE_MM * 2, true, 0), 
+      MoveToPoint::getCommand(TILE_SIZE_MM * 3, TILE_SIZE_MM * 1, true, 0), 
+      MoveToPoint::getCommand(TILE_SIZE_MM * 5, TILE_SIZE_MM * 3, true, 0), 
+      MoveToPoint::getCommand(TILE_SIZE_MM * 3, TILE_SIZE_MM * 2, true, 0), 
+    }
+   )
+  );    
+  */ 
+  
+  
   
   
   

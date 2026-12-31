@@ -408,15 +408,17 @@ Eigen::Matrix4d Odometry::getMeasurementNoise(){
   Eigen::Matrix4d res; 
   res.setZero();
    
-  const double factor = 0.675; 
+  const double backFactor = 1.25;  
+  const double rightFactor = 2.25;  
+  const double leftFactor = 1.7; 
 
   double backDistance = backDist.objectDistance(vex::distanceUnits::mm); 
   double rightDistance = rightDist.objectDistance(vex::distanceUnits::mm); 
   double leftDistance = leftDist.objectDistance(vex::distanceUnits::mm);  
 
-  double backVariance = (backDistance < 200 ? 15 : backDistance * 0.05) * factor; 
-  double rightVariance = (rightDistance < 200 ? 15 : rightDistance * 0.05) * factor; 
-  double leftVariance = (leftDistance < 200 ? 15 : leftDistance * 0.05) * factor; 
+  double backVariance = (backDistance < 200 ? 15 : backDistance * 0.05) * backFactor; 
+  double rightVariance = (rightDistance < 200 ? 15 : rightDistance * 0.05) * rightFactor; 
+  double leftVariance = (leftDistance < 200 ? 15 : leftDistance * 0.05) * leftFactor; 
 
   res.diagonal() << pow(toRadians(0.1), 2), pow(backVariance, 2) / 3, pow(leftVariance, 2) / 3, pow(rightVariance, 2) / 3;
   return res;
@@ -588,7 +590,7 @@ bool Odometry::getMeasurementPair(Eigen::Vector3d predictedState, vex::distance&
 
    if (validVert && validHori){  
     double wallTolerance = fabs(distFromHori - distFromVert); 
-    if (wallTolerance <= 300){ 
+    if (wallTolerance <= TILE_SIZE_MM){ 
       return false;
     }
    } else if (!(validVert || validHori)){ 
@@ -728,8 +730,8 @@ void Odometry::cleanMeasurements(
 ){
 
   vector<int> invalidIndices;
-  double threshold = 2.5;
-  
+  double threshold = 1.5; 
+
   // Finding bad data sources
   
   for (int i = 1; i < residual.size(); i ++){   
@@ -794,8 +796,8 @@ Eigen::MatrixXd Odometry::calculateKalmanGain(const Eigen::Matrix3d& predStateCo
 }
 
  bool Odometry::isCorrectionValid(const Eigen::VectorXd& predictedState, const Eigen::VectorXd& stateCorrection){
-  double alpha = 5; 
-  double baseline = 200;
+  double alpha = 2.5;
+  double baseline = 100;
   
   double predictedTransformation = hypot(predictedState(0) - robotPose(0), predictedState(1) - robotPose(1));//(predictedState - robotPose).head<2>().norm(); 
   double finalTransformation = hypot(stateCorrection(0), stateCorrection(1));//stateCorrection.head<2>().norm();   

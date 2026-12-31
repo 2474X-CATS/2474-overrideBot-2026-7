@@ -42,11 +42,11 @@ void Elevator::init(){
     rot.setPosition(0, vex::rotationUnits::rev); 
     
     PIDConstants elevPID; 
-    elevPID.P = 0.025;
+    elevPID.P = 0.0375;
     elevPID.I = 6;
     elevPID.D = 0.001;
     elevPID.iLimit = 1;
-    elevPID.errorTolerance = 10;
+    elevPID.errorTolerance = 5;
     elevPID.maximumOutput = 12;
     
     currentSetpoint = 0;
@@ -75,7 +75,7 @@ void Elevator::periodic(){
    SuperStructurePosition pos = static_cast<SuperStructurePosition>(Telemetry::inst.getValueAt<int>("ss_manager", "position"));
    double elevatorOutput = 0;
    if (poached){
-      if (Brain.Timer.time() - poachTimestamp > 250){ 
+      if (Brain.Timer.time() - poachTimestamp > 200){ 
          poached = false;
       }
    } else if (get<bool>("poach_requested")){ 

@@ -186,7 +186,7 @@ void DriveForward::setDistance(double dist){
 
 const double TurnToHeading::PID_CONSTANTS_KI = 2.5;//0.5; //0.01;//0.110;
 const double TurnToHeading::PID_CONSTANTS_KP = (12.0 - TurnToHeading::PID_CONSTANTS_KI)/75;//12.0/75;
-const double TurnToHeading::PID_CONSTANTS_KD = 0.02;//0.00875;//0.01;
+const double TurnToHeading::PID_CONSTANTS_KD = 0.025;//0.00875;//0.01;
 
 void TurnToHeading::start(){ 
    PIDConstants pidConstants;

@@ -159,19 +159,44 @@ CommandInterface* DriveIntoMatchloader(CommandInterface* driveComm, CommandInter
     return SequentialCommandGroup::makeGroup( 
         { 
            RaceCommandGroup::makeGroup( 
-            {
-               driveComm,  
-               SequentialCommandGroup::makeGroup( 
-                  {   
-                    WaitFor::getCommand(500),
-                    WaitUntil::getCommand("odometry", "cemented", true),
-                    WaitUntil::getCommand("claw", "in_possession", true),
+            {   
+              driveComm,  
+              SequentialCommandGroup::makeGroup( 
+                    { 
+                            WaitUntil::getCommand("odometry", "cemented", false),  
+                            WaitFor::getCommand(750),
+                            WaitUntil::getCommand("odometry","cemented", true), 
+                    }
+               )
+                /*
+               ParallelCommandGroup::makeGroup( 
+                  { 
+                     driveComm
                   }
-               )  
+               )->addBackgroundTasks( 
+                {  
+                    SequentialCommandGroup::makeGroup( 
+                        { 
+                         WaitUntil::getCommand("claw", "in_possession", true),   
+                         SetSuperState::getCommand(SuperStructurePosition::PRIMED)
+                        }
+                    )
+                }
+               )
+               , 
+               SequentialCommandGroup::makeGroup( 
+                    { 
+                            WaitUntil::getCommand("odometry", "cemented", false),  
+                            WaitFor::getCommand(750),
+                            WaitUntil::getCommand("odometry","cemented", true), 
+                    }
+               ), 
+               */
             }
-           ),
+           ), 
+           WaitFor::getCommand(250),  
+           ManualDrive::driveArcade(-10, 0, 150),
            SetSuperState::getCommand(SuperStructurePosition::PRIMED), 
-           WaitFor::getCommand(150),
            followUp
         }
     );
